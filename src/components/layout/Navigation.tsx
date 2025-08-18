@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import { 
   LayoutDashboard, 
   CheckSquare, 
@@ -14,7 +16,10 @@ import {
   BarChart3,
   UserCircle,
   UserPlus,
-  Clock
+  Clock,
+  Settings,
+  FileText,
+  Activity
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UserRole } from '@/types/auth';
@@ -29,48 +34,72 @@ const Navigation = ({ userRole, userName, onLogout }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  const getNavItems = () => {
-    const baseItems = [
-      { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
-    ];
+  const getNavGroups = () => {
+    const baseGroup = {
+      label: 'Overview',
+      items: [
+        { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
+      ]
+    };
 
-    const commonItems = [
-      { icon: Bell, label: 'Notifications', href: '/notifications' },
-      { icon: UserCircle, label: 'Profile', href: '/profile' },
-    ];
-
-    if (userRole === 'admin') {
-      return [
-        ...baseItems,
-        { icon: Users, label: 'User Management', href: '/users' },
-        { icon: UserPlus, label: 'Create User', href: '/users/new' },
-        { icon: CheckSquare, label: 'All Tasks', href: '/tasks' },
-        { icon: BarChart3, label: 'Reports', href: '/reports' },
-        { icon: Clock, label: 'Activity Logs', href: '/activity' },
-        ...commonItems,
-      ];
-    }
-
-    if (userRole === 'manager') {
-      return [
-        ...baseItems,
-        { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks' },
+    const taskGroups = userRole === 'admin' ? {
+      label: 'Task Management',
+      items: [
+        { icon: CheckSquare, label: 'All Tasks', href: '/tasks', badge: '12' },
+      ]
+    } : userRole === 'manager' ? {
+      label: 'Task Management', 
+      items: [
+        { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks', badge: '8' },
         { icon: Plus, label: 'Create Task', href: '/tasks/new' },
+      ]
+    } : {
+      label: 'My Work',
+      items: [
+        { icon: CheckSquare, label: 'My Tasks', href: '/my-tasks', badge: '5' },
+      ]
+    };
+
+    const userGroups = userRole === 'admin' ? {
+      label: 'User Management',
+      items: [
+        { icon: Users, label: 'All Users', href: '/users' },
+        { icon: UserPlus, label: 'Create User', href: '/users/new' },
+      ]
+    } : userRole === 'manager' ? {
+      label: 'Team Management',
+      items: [
         { icon: Users, label: 'Team Members', href: '/team' },
+      ]
+    } : null;
+
+    const analyticsGroup = (userRole === 'admin' || userRole === 'manager') ? {
+      label: 'Analytics & Reports',
+      items: [
         { icon: BarChart3, label: 'Reports', href: '/reports' },
         { icon: Clock, label: 'Activity Logs', href: '/activity' },
-        ...commonItems,
-      ];
-    }
+      ]
+    } : null;
 
-    return [
-      ...baseItems,
-      { icon: CheckSquare, label: 'My Tasks', href: '/my-tasks' },
-      ...commonItems,
-    ];
+    const personalGroup = {
+      label: 'Personal',
+      items: [
+        { icon: Bell, label: 'Notifications', href: '/notifications', badge: '3' },
+        { icon: UserCircle, label: 'Profile', href: '/profile' },
+      ]
+    };
+
+    return [baseGroup, taskGroups, userGroups, analyticsGroup, personalGroup].filter(Boolean);
   };
 
-  const navItems = getNavItems();
+  const navGroups = getNavGroups();
+
+  const isActiveRoute = (href: string) => {
+    if (href === '/dashboard') {
+      return location.pathname === '/dashboard';
+    }
+    return location.pathname.startsWith(href);
+  };
 
   return (
     <>
@@ -105,28 +134,53 @@ const Navigation = ({ userRole, userName, onLogout }: NavigationProps) => {
             <h1 className="text-xl font-bold text-foreground">TaskFlow</h1>
           </div>
 
-          <nav className="space-y-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.href;
-              
-              return (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors",
-                    isActive 
-                      ? "bg-primary text-primary-foreground shadow-elegant" 
-                      : "hover:bg-accent text-foreground"
-                  )}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="font-medium">{item.label}</span>
-                </Link>
-              );
-            })}
+          <nav className="space-y-6">
+            {navGroups.map((group, groupIndex) => (
+              <div key={group.label}>
+                <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                  {group.label}
+                </h3>
+                <div className="space-y-1">
+                  {group.items.map((item: any) => {
+                    const Icon = item.icon;
+                    const isActive = isActiveRoute(item.href);
+                    
+                    return (
+                      <Link
+                        key={item.href}
+                        to={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 group",
+                          isActive 
+                            ? "bg-primary text-primary-foreground shadow-elegant" 
+                            : "hover:bg-accent text-foreground hover:translate-x-1"
+                        )}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Icon className={cn(
+                            "w-5 h-5 transition-colors",
+                            isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
+                          )} />
+                          <span className="font-medium">{item.label}</span>
+                        </div>
+                        {item.badge && (
+                          <Badge 
+                            variant={isActive ? "secondary" : "outline"} 
+                            className="text-xs h-5 px-1.5"
+                          >
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+                {groupIndex < navGroups.length - 1 && (
+                  <Separator className="mt-4" />
+                )}
+              </div>
+            ))}
           </nav>
         </div>
 
