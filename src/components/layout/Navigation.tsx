@@ -9,7 +9,12 @@ import {
   Users, 
   LogOut,
   Menu,
-  X
+  X,
+  Bell,
+  BarChart3,
+  UserCircle,
+  UserPlus,
+  Clock
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UserRole } from '@/types/auth';
@@ -29,11 +34,20 @@ const Navigation = ({ userRole, userName, onLogout }: NavigationProps) => {
       { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
     ];
 
+    const commonItems = [
+      { icon: Bell, label: 'Notifications', href: '/notifications' },
+      { icon: UserCircle, label: 'Profile', href: '/profile' },
+    ];
+
     if (userRole === 'admin') {
       return [
         ...baseItems,
         { icon: Users, label: 'User Management', href: '/users' },
+        { icon: UserPlus, label: 'Create User', href: '/users/new' },
         { icon: CheckSquare, label: 'All Tasks', href: '/tasks' },
+        { icon: BarChart3, label: 'Reports', href: '/reports' },
+        { icon: Clock, label: 'Activity Logs', href: '/activity' },
+        ...commonItems,
       ];
     }
 
@@ -43,12 +57,16 @@ const Navigation = ({ userRole, userName, onLogout }: NavigationProps) => {
         { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks' },
         { icon: Plus, label: 'Create Task', href: '/tasks/new' },
         { icon: Users, label: 'Team Members', href: '/team' },
+        { icon: BarChart3, label: 'Reports', href: '/reports' },
+        { icon: Clock, label: 'Activity Logs', href: '/activity' },
+        ...commonItems,
       ];
     }
 
     return [
       ...baseItems,
       { icon: CheckSquare, label: 'My Tasks', href: '/my-tasks' },
+      ...commonItems,
     ];
   };
 

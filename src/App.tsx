@@ -16,6 +16,7 @@ import CreateUser from "./pages/CreateUser";
 import Team from "./pages/Team";
 import Profile from "./pages/Profile";
 import Reports from "./pages/Reports";
+import ActivityLogs from "./pages/ActivityLogs";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/profile" element={<Profile />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/activity" element={<ActivityLogs />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

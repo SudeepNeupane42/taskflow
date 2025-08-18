@@ -29,4 +29,18 @@ export interface Task {
   subtasks: Subtask[];
   comments: TaskComment[];
   completionPercentage: number;
+  attachments?: Attachment[];
+  tags?: string[];
+  estimatedHours?: number;
+  actualHours?: number;
+}
+
+export interface Attachment {
+  id: string;
+  name: string;
+  url: string;
+  size: number;
+  type: string;
+  uploadedBy: string;
+  uploadedAt: Date;
 }
