@@ -11,6 +11,7 @@ import { mockTasks } from '@/data/mockData';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { Search, Filter, Plus, Eye, Edit, Trash2, Calendar, User, CheckSquare } from 'lucide-react';
 import { format } from 'date-fns';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Tasks = () => {
   const { user } = useAuth();
@@ -45,26 +46,27 @@ const Tasks = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">
-            {user?.role === 'admin' ? 'All Tasks' : 'Manage Tasks'}
-          </h1>
-          <p className="text-muted-foreground">
-            {user?.role === 'admin' ? 'System-wide task overview' : 'Create, edit, and track team tasks'}
-          </p>
+    <ProtectedRoute allowedRoles={['admin', 'manager']}>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">
+              {user?.role === 'admin' ? 'All Tasks' : 'Manage Tasks'}
+            </h1>
+            <p className="text-muted-foreground">
+              {user?.role === 'admin' ? 'System-wide task overview' : 'Create, edit, and track team tasks'}
+            </p>
+          </div>
+          {(user?.role === 'manager' || user?.role === 'admin') && (
+            <Link to="/tasks/new">
+              <Button className="bg-gradient-primary hover:opacity-90">
+                <Plus className="w-4 h-4 mr-2" />
+                Create Task
+              </Button>
+            </Link>
+          )}
         </div>
-        {(user?.role === 'manager' || user?.role === 'admin') && (
-          <Link to="/tasks/new">
-            <Button className="bg-gradient-primary hover:opacity-90">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Task
-            </Button>
-          </Link>
-        )}
-      </div>
 
       {/* Filters */}
       <Card className="bg-gradient-card shadow-card border-0">
@@ -212,7 +214,8 @@ const Tasks = () => {
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

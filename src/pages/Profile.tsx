@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getTasksByAssignee } from '@/data/mockData';
 import { UserRole } from '@/types/auth';
 import { User, Mail, Shield, Save, Camera, Bell, Lock, Eye } from 'lucide-react';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Profile = () => {
   const { user } = useAuth();
@@ -57,7 +58,8 @@ const Profile = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <ProtectedRoute>
+      <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -331,7 +333,8 @@ const Profile = () => {
           </Card>
         </div>
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

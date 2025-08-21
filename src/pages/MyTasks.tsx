@@ -11,6 +11,7 @@ import { getTasksByAssignee } from '@/data/mockData';
 import { TaskStatus } from '@/types/task';
 import { Search, Eye, Clock, Calendar, CheckSquare, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const MyTasks = () => {
   const { user } = useAuth();
@@ -57,7 +58,8 @@ const MyTasks = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <ProtectedRoute>
+      <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">My Tasks</h1>
@@ -249,7 +251,8 @@ const MyTasks = () => {
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

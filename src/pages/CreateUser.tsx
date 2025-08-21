@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { UserRole } from '@/types/auth';
 import { ArrowLeft, Save, User, Mail, Shield, Users as UsersIcon } from 'lucide-react';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const CreateUser = () => {
   const navigate = useNavigate();
@@ -79,7 +80,8 @@ const CreateUser = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <ProtectedRoute allowedRoles={['admin']}>
+      <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -248,7 +250,8 @@ const CreateUser = () => {
           </div>
         </div>
       </form>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

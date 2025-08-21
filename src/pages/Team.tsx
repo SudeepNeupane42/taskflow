@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { mockUsers, getTasksByAssignee, getTopPerformers } from '@/data/mockData';
 import { Search, Users, TrendingUp, Award, Mail, MessageCircle } from 'lucide-react';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Team = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,7 +44,8 @@ const Team = () => {
   }).length;
 
   return (
-    <div className="space-y-6">
+    <ProtectedRoute allowedRoles={['admin', 'manager']}>
+      <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Team Members</h1>
@@ -261,7 +263,8 @@ const Team = () => {
           </Card>
         </div>
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

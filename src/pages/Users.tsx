@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { mockUsers, getTasksByAssignee } from '@/data/mockData';
 import { UserRole } from '@/types/auth';
 import { Search, UserPlus, Edit, Trash2, Mail, Shield, Users as UsersIcon } from 'lucide-react';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Users = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -47,7 +48,8 @@ const Users = () => {
   const employeeCount = mockUsers.filter(u => u.role === 'employee').length;
 
   return (
-    <div className="space-y-6">
+    <ProtectedRoute allowedRoles={['admin']}>
+      <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -234,7 +236,8 @@ const Users = () => {
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

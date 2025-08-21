@@ -13,6 +13,7 @@ import { mockUsers } from '@/data/mockData';
 import { CalendarIcon, Plus, X, Save } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const CreateTask = () => {
   const navigate = useNavigate();
@@ -49,7 +50,8 @@ const CreateTask = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <ProtectedRoute allowedRoles={['admin', 'manager']}>
+      <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -260,7 +262,8 @@ const CreateTask = () => {
           </div>
         </div>
       </form>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

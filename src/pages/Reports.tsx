@@ -16,6 +16,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { format } from 'date-fns';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Reports = () => {
   const [dateRange, setDateRange] = useState('last_30_days');
@@ -42,7 +43,8 @@ const Reports = () => {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <ProtectedRoute allowedRoles={['admin', 'manager']}>
+      <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -272,7 +274,8 @@ const Reports = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 
