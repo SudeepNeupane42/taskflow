@@ -36,9 +36,9 @@ const LoginForm = ({ onLogin }: LoginFormProps) => {
             <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mb-4">
               <CheckSquare className="w-8 h-8 text-primary-foreground" />
             </div>
-            <CardTitle className="text-2xl font-bold">Welcome to TaskFlow Pro</CardTitle>
+            <CardTitle className="text-2xl font-bold">Welcome to TaskFlow</CardTitle>
             <CardDescription className="text-muted-foreground">
-              Professional Task Management System
+              Employee Progress Tracking System
             </CardDescription>
           </CardHeader>
           

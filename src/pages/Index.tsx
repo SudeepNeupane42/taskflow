@@ -2,7 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import LoginForm from '@/components/auth/LoginForm';
 
-const LoginPage = () => {
+const Index = () => {
   const { isAuthenticated, login } = useAuth();
 
   // If user is already authenticated, redirect to dashboard
@@ -13,4 +13,4 @@ const LoginPage = () => {
   return <LoginForm onLogin={login} />;
 };
 
-export default LoginPage;
+export default Index;
