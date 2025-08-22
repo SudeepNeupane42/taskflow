@@ -22,7 +22,7 @@ const LoginForm = ({ onLogin }: LoginFormProps) => {
     }
   };
 
-  const demoUsers = [
+  const testUsers = [
     { email: 'admin@taskflow.com', role: 'admin' as UserRole, name: 'Admin User' },
     { email: 'manager@taskflow.com', role: 'manager' as UserRole, name: 'Manager User' },
     { email: 'employee@taskflow.com', role: 'employee' as UserRole, name: 'Employee User' },
@@ -69,9 +69,9 @@ const LoginForm = ({ onLogin }: LoginFormProps) => {
               </div>
 
               <div className="space-y-2">
-                <Label>Login as (Demo)</Label>
+                <Label>Quick Login</Label>
                 <div className="grid grid-cols-3 gap-2">
-                  {demoUsers.map((user) => (
+                  {testUsers.map((user) => (
                     <Button
                       key={user.role}
                       type="button"
@@ -80,7 +80,7 @@ const LoginForm = ({ onLogin }: LoginFormProps) => {
                       onClick={() => {
                         setSelectedRole(user.role);
                         setEmail(user.email);
-                        setPassword('demo123');
+                        setPassword('test123');
                       }}
                       className="text-xs"
                     >
@@ -96,7 +96,7 @@ const LoginForm = ({ onLogin }: LoginFormProps) => {
             </form>
 
             <div className="text-xs text-muted-foreground text-center">
-              <p>Demo credentials pre-filled when selecting role above</p>
+              <p>Test credentials are pre-filled when selecting role above</p>
             </div>
           </CardContent>
         </Card>

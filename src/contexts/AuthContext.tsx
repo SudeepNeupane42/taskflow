@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   });
 
   const login = (email: string, role: UserRole) => {
-    // Find user from mock data or create one for demo
+    // Find user from mock data or create one for testing
     let user = mockUsers.find(u => u.email === email && u.role === role);
     
     if (!user) {
