@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { User, UserRole, AuthState } from '@/types/auth';
 import { mockUsers } from '@/data/mockData';
 
@@ -21,11 +21,27 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const AUTH_STORAGE_KEY = 'taskflow-auth';
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     isAuthenticated: false,
   });
+
+  // Load auth state from localStorage on mount
+  useEffect(() => {
+    const savedAuth = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (savedAuth) {
+      try {
+        const parsedAuth = JSON.parse(savedAuth);
+        setAuthState(parsedAuth);
+      } catch (error) {
+        console.error('Failed to parse auth from localStorage:', error);
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    }
+  }, []);
 
   const login = (email: string, role: UserRole) => {
     // Find user from mock data or create one for testing
@@ -40,17 +56,23 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       };
     }
 
-    setAuthState({
+    const newAuthState = {
       user,
       isAuthenticated: true,
-    });
+    };
+
+    setAuthState(newAuthState);
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(newAuthState));
   };
 
   const logout = () => {
-    setAuthState({
+    const newAuthState = {
       user: null,
       isAuthenticated: false,
-    });
+    };
+    
+    setAuthState(newAuthState);
+    localStorage.removeItem(AUTH_STORAGE_KEY);
   };
 
   return (

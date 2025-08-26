@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster as HotToaster } from "react-hot-toast";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ErrorBoundary from "@/components/common/ErrorBoundary";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
@@ -20,6 +21,7 @@ import Profile from "./pages/Profile";
 import Reports from "./pages/Reports";
 import ActivityLogs from "./pages/ActivityLogs";
 import Notifications from "./pages/Notifications";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,19 +37,76 @@ const App = () => (
           <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/tasks/new" element={<CreateTask />} />
-            <Route path="/tasks/:id" element={<TaskDetail />} />
-            <Route path="/tasks/:id/edit" element={<EditTask />} />
-            <Route path="/my-tasks" element={<MyTasks />} />
-            <Route path="/users" element={<Users />} />
-            <Route path="/users/new" element={<CreateUser />} />
-            <Route path="/team" element={<Team />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/activity" element={<ActivityLogs />} />
+            <Route path="/dashboard" element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/tasks" element={
+              <ProtectedRoute>
+                <Tasks />
+              </ProtectedRoute>
+            } />
+            <Route path="/tasks/new" element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <CreateTask />
+              </ProtectedRoute>
+            } />
+            <Route path="/tasks/:id" element={
+              <ProtectedRoute>
+                <TaskDetail />
+              </ProtectedRoute>
+            } />
+            <Route path="/tasks/:id/edit" element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <EditTask />
+              </ProtectedRoute>
+            } />
+            <Route path="/my-tasks" element={
+              <ProtectedRoute>
+                <MyTasks />
+              </ProtectedRoute>
+            } />
+            <Route path="/users" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Users />
+              </ProtectedRoute>
+            } />
+            <Route path="/users/new" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <CreateUser />
+              </ProtectedRoute>
+            } />
+            <Route path="/team" element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <Team />
+              </ProtectedRoute>
+            } />
+            <Route path="/profile" element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            } />
+            <Route path="/reports" element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <Reports />
+              </ProtectedRoute>
+            } />
+            <Route path="/notifications" element={
+              <ProtectedRoute>
+                <Notifications />
+              </ProtectedRoute>
+            } />
+            <Route path="/activity" element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <ActivityLogs />
+              </ProtectedRoute>
+            } />
+            <Route path="/settings" element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            } />
             <Route path="/login" element={<Navigate to="/" replace />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

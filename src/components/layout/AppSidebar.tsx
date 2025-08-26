@@ -8,7 +8,8 @@ import {
   UserCircle,
   UserPlus,
   Clock,
-  Activity
+  Activity,
+  Settings
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -94,6 +95,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
       items: [
         { icon: Bell, label: 'Notifications', href: '/notifications', badge: '3' },
         { icon: UserCircle, label: 'Profile', href: '/profile' },
+        { icon: Settings, label: 'Settings', href: '/settings' },
       ]
     };
 

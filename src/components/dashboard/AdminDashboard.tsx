@@ -1,10 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import StatsCard from './StatsCard';
 import { TaskStatusChart } from '../charts/TaskChart';
-import { Users, CheckSquare, Shield, Activity, UserPlus, Settings } from 'lucide-react';
+import { ArrowRight, CheckSquare, Users, BarChart3, Settings, Activity, Shield } from 'lucide-react';
 import { getTaskStats, mockUsers, getTopPerformers } from '@/data/mockData';
 
 const AdminDashboard = () => {
@@ -32,13 +34,17 @@ const AdminDashboard = () => {
           <p className="text-muted-foreground">System overview and management</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
-            <Settings className="w-4 h-4 mr-2" />
-            Settings
+          <Button variant="outline" asChild>
+            <NavLink to="/settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </NavLink>
           </Button>
-          <Button className="bg-gradient-primary hover:opacity-90">
-            <UserPlus className="w-4 h-4 mr-2" />
-            Add User
+          <Button className="bg-gradient-primary hover:opacity-90" asChild>
+            <NavLink to="/users/new">
+              <Users className="w-4 h-4 mr-2" />
+              Add User
+            </NavLink>
           </Button>
         </div>
       </div>
