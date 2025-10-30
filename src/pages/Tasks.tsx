@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,19 +7,44 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
-import { mockTasks } from '@/data/mockData';
-import { TaskStatus, TaskPriority } from '@/types/task';
+import { TaskStatus, TaskPriority, Task } from '@/types/task';
 import { Search, Filter, Plus, Eye, Edit, Trash2, Calendar, User, CheckSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { tasksService } from '@/services/tasks';
+import { toast } from '@/hooks/use-toast';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const Tasks = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const filteredTasks = mockTasks.filter(task => {
+  useEffect(() => {
+    loadTasks();
+  }, []);
+
+  const loadTasks = async () => {
+    try {
+      setIsLoading(true);
+      const data = await tasksService.getAllTasks();
+      setTasks(data);
+    } catch (error) {
+      console.error('Error loading tasks:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load tasks',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredTasks = tasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          task.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
@@ -44,6 +69,14 @@ const Tasks = () => {
       default: return 'border-muted text-muted-foreground';
     }
   };
+
+  if (isLoading) {
+    return (
+      <ProtectedRoute allowedRoles={['admin', 'manager']}>
+        <LoadingSpinner />
+      </ProtectedRoute>
+    );
+  }
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'manager']}>

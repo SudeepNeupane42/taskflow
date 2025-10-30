@@ -1,42 +1,74 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
-import { getTasksByAssignee } from '@/data/mockData';
-import { TaskStatus } from '@/types/task';
+import { TaskStatus, Task } from '@/types/task';
 import { Search, Eye, Clock, Calendar, CheckSquare, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { tasksService } from '@/services/tasks';
+import { toast } from '@/hooks/use-toast';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const MyTasks = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
-  // Get tasks for current user (simulate with employee ID '3')
-  const userId = user?.id || '3';
-  const allTasks = getTasksByAssignee(userId);
-  
-  const filteredTasks = allTasks.filter(task => {
+  useEffect(() => {
+    if (user) {
+      loadMyTasks();
+    }
+  }, [user]);
+
+  const loadMyTasks = async () => {
+    if (!user) return;
+    
+    try {
+      setIsLoading(true);
+      const data = await tasksService.getTasksByAssignee(user.id);
+      setTasks(data);
+    } catch (error) {
+      console.error('Error loading tasks:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load your tasks',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const filteredTasks = tasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const completedTasks = allTasks.filter(task => task.status === 'completed').length;
-  const inProgressTasks = allTasks.filter(task => task.status === 'in_progress').length;
-  const overdueTasks = allTasks.filter(task => 
-    new Date(task.deadline) < new Date() && task.status !== 'completed'
-  ).length;
-
-  const handleStatusUpdate = (taskId: string, newStatus: TaskStatus) => {
-    console.log('Updating task status:', taskId, newStatus);
-    // Here you would update the task status in your backend
+  const handleStatusUpdate = async (taskId: string, newStatus: TaskStatus) => {
+    try {
+      await tasksService.updateTask(taskId, { status: newStatus });
+      await loadMyTasks();
+      toast({
+        title: 'Success',
+        description: 'Task status updated',
+      });
+    } catch (error) {
+      console.error('Error updating task:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update task status',
+        variant: 'destructive',
+      });
+    }
   };
 
   const getStatusColor = (status: TaskStatus) => {
@@ -57,10 +89,24 @@ const MyTasks = () => {
     }
   };
 
+  if (!user || isLoading) {
+    return (
+      <ProtectedRoute>
+        <LoadingSpinner />
+      </ProtectedRoute>
+    );
+  }
+
+  const stats = {
+    total: tasks.length,
+    completed: tasks.filter(t => t.status === 'completed').length,
+    inProgress: tasks.filter(t => t.status === 'in_progress').length,
+    overdue: tasks.filter(t => new Date(t.deadline) < new Date() && t.status !== 'completed').length,
+  };
+
   return (
     <ProtectedRoute>
       <div className="space-y-6">
-      {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">My Tasks</h1>
         <p className="text-muted-foreground">Manage your assigned tasks and track progress</p>
@@ -73,7 +119,7 @@ const MyTasks = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Tasks</p>
-                <p className="text-2xl font-bold text-foreground">{allTasks.length}</p>
+                <p className="text-2xl font-bold text-foreground">{stats.total}</p>
               </div>
               <CheckSquare className="w-8 h-8 text-primary" />
             </div>
@@ -85,7 +131,7 @@ const MyTasks = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Completed</p>
-                <p className="text-2xl font-bold text-success">{completedTasks}</p>
+                <p className="text-2xl font-bold text-success">{stats.completed}</p>
               </div>
               <CheckSquare className="w-8 h-8 text-success" />
             </div>
@@ -97,7 +143,7 @@ const MyTasks = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">In Progress</p>
-                <p className="text-2xl font-bold text-primary">{inProgressTasks}</p>
+                <p className="text-2xl font-bold text-primary">{stats.inProgress}</p>
               </div>
               <Clock className="w-8 h-8 text-primary" />
             </div>
@@ -109,7 +155,7 @@ const MyTasks = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Overdue</p>
-                <p className="text-2xl font-bold text-destructive">{overdueTasks}</p>
+                <p className="text-2xl font-bold text-destructive">{stats.overdue}</p>
               </div>
               <Clock className="w-8 h-8 text-destructive" />
             </div>
