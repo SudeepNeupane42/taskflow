@@ -6,7 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
+import { UserRole } from '@/types/auth';
 
 const Auth = () => {
   const { isAuthenticated, login, signup } = useAuth();
@@ -18,6 +20,7 @@ const Auth = () => {
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupName, setSignupName] = useState('');
+  const [signupRole, setSignupRole] = useState<UserRole>('employee');
   const [isLoading, setIsLoading] = useState(false);
 
   if (isAuthenticated) {
@@ -51,7 +54,7 @@ const Auth = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    const { error } = await signup(signupEmail, signupPassword, signupName);
+    const { error } = await signup(signupEmail, signupPassword, signupName, signupRole);
     
     if (error) {
       toast({
@@ -148,6 +151,23 @@ const Auth = () => {
                   required
                   minLength={6}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>Role</Label>
+                <RadioGroup value={signupRole} onValueChange={(value) => setSignupRole(value as UserRole)}>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="employee" id="role-employee" />
+                    <Label htmlFor="role-employee" className="font-normal cursor-pointer">Employee</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="manager" id="role-manager" />
+                    <Label htmlFor="role-manager" className="font-normal cursor-pointer">Manager</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="admin" id="role-admin" />
+                    <Label htmlFor="role-admin" className="font-normal cursor-pointer">Admin</Label>
+                  </div>
+                </RadioGroup>
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Creating account...' : 'Sign Up'}
