@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { mockUsers } from '@/data/mockData';
 import { TaskPriority } from '@/types/task';
+import { tasksService } from '@/services/tasks';
+import { supabase } from '@/integrations/supabase/client';
 import { CalendarIcon, Save, ArrowLeft, X, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ const CreateTask = () => {
   const { showSuccess, showError } = useToastNotifications();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState({
     title: '',
@@ -35,8 +37,29 @@ const CreateTask = () => {
   });
   
   const [subtasks, setSubtasks] = useState<Array<{ id: string; title: string; completed: boolean }>>([]);
+  const [employees, setEmployees] = useState<Array<{ id: string; name: string }>>([]);
 
-  const employees = mockUsers.filter(user => user.role === 'employee');
+  useEffect(() => {
+    loadEmployees();
+  }, []);
+
+  const loadEmployees = async () => {
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, name')
+        .order('name');
+      
+      if (error) throw error;
+      setEmployees(data || []);
+    } catch (error) {
+      console.error('Error loading employees:', error);
+      showError('Failed to load employees');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -69,16 +92,33 @@ const CreateTask = () => {
       return;
     }
     
+    if (!formData.deadline) {
+      showError('Please select a deadline');
+      return;
+    }
+    
     setIsSubmitting(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Create the task
+      const task = await tasksService.createTask({
+        title: formData.title,
+        description: formData.description,
+        status: 'todo',
+        priority: formData.priority,
+        assignee_id: formData.assigneeId,
+        deadline: formData.deadline,
+      });
+
+      // Create subtasks
+      for (const subtask of subtasks.filter(st => st.title.trim())) {
+        await tasksService.createSubtask(task.id, subtask.title);
+      }
       
-      console.log('Creating task:', { ...formData, subtasks });
       showSuccess('Task created successfully!');
       navigate('/tasks');
     } catch (error) {
+      console.error('Error creating task:', error);
       showError('Failed to create task. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -103,6 +143,14 @@ const CreateTask = () => {
   const removeSubtask = (index: number) => {
     setSubtasks(subtasks.filter((_, i) => i !== index));
   };
+
+  if (isLoading) {
+    return (
+      <ProtectedRoute allowedRoles={['admin', 'manager']}>
+        <LoadingSpinner />
+      </ProtectedRoute>
+    );
+  }
 
   return (
     <ProtectedRoute allowedRoles={['admin', 'manager']}>

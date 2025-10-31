@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,8 +8,10 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/contexts/AuthContext';
-import { mockTasks } from '@/data/mockData';
-import { TaskStatus } from '@/types/task';
+import { Task, TaskStatus } from '@/types/task';
+import { tasksService } from '@/services/tasks';
+import { toast } from '@/hooks/use-toast';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { 
   ArrowLeft, 
   Edit, 
@@ -28,12 +30,98 @@ const TaskDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   
-  const task = mockTasks.find(t => t.id === id);
+  const [task, setTask] = useState<Task | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [newComment, setNewComment] = useState('');
-  const [status, setStatus] = useState<TaskStatus>(task?.status || 'todo');
-  const [completedSubtasks, setCompletedSubtasks] = useState(
-    task?.subtasks?.map(st => st.completed) || []
-  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (id) {
+      loadTask();
+    }
+  }, [id]);
+
+  const loadTask = async () => {
+    try {
+      setIsLoading(true);
+      const data = await tasksService.getTaskById(id!);
+      setTask(data);
+    } catch (error) {
+      console.error('Error loading task:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load task',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubtaskToggle = async (subtaskId: string, completed: boolean) => {
+    try {
+      await tasksService.updateSubtask(subtaskId, completed);
+      await loadTask(); // Reload to get updated data
+      toast({
+        title: 'Success',
+        description: 'Subtask updated',
+      });
+    } catch (error) {
+      console.error('Error updating subtask:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update subtask',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleStatusChange = async (newStatus: TaskStatus) => {
+    if (!task) return;
+    try {
+      await tasksService.updateTask(task.id, { status: newStatus });
+      await loadTask(); // Reload to get updated data
+      toast({
+        title: 'Success',
+        description: 'Task status updated',
+      });
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update status',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleAddComment = async () => {
+    if (!newComment.trim() || !task) return;
+    
+    try {
+      setIsSubmitting(true);
+      await tasksService.addComment(task.id, newComment);
+      setNewComment('');
+      await loadTask(); // Reload to get updated comments
+      toast({
+        title: 'Success',
+        description: 'Comment added',
+      });
+    } catch (error) {
+      console.error('Error adding comment:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to add comment',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
 
   if (!task) {
     return (
@@ -43,29 +131,6 @@ const TaskDetail = () => {
       </div>
     );
   }
-
-  const handleSubtaskToggle = (index: number) => {
-    const updated = [...completedSubtasks];
-    updated[index] = !updated[index];
-    setCompletedSubtasks(updated);
-    
-    // Calculate progress
-    const completedCount = updated.filter(Boolean).length;
-    const progress = Math.round((completedCount / updated.length) * 100);
-    console.log('Progress updated:', progress);
-  };
-
-  const handleStatusChange = (newStatus: TaskStatus) => {
-    setStatus(newStatus);
-    console.log('Status changed to:', newStatus);
-  };
-
-  const handleAddComment = () => {
-    if (newComment.trim()) {
-      console.log('Adding comment:', newComment);
-      setNewComment('');
-    }
-  };
 
   const getStatusColor = (status: TaskStatus) => {
     switch (status) {
@@ -85,8 +150,8 @@ const TaskDetail = () => {
     }
   };
 
-  const isOverdue = new Date(task.deadline) < new Date() && status !== 'completed';
-  const completedCount = completedSubtasks.filter(Boolean).length;
+  const isOverdue = new Date(task.deadline) < new Date() && task.status !== 'completed';
+  const completedCount = task.subtasks?.filter(st => st.completed).length || 0;
   const progress = task.subtasks?.length ? Math.round((completedCount / task.subtasks.length) * 100) : task.completionPercentage;
 
   return (
@@ -125,8 +190,8 @@ const TaskDetail = () => {
               <div>
                 <CardTitle className="text-xl">{task.title}</CardTitle>
                 <div className="flex items-center gap-2 mt-2">
-                  <Badge className={getStatusColor(status)}>
-                    {status.replace('_', ' ')}
+                  <Badge className={getStatusColor(task.status)}>
+                    {task.status.replace('_', ' ')}
                   </Badge>
                   <Badge variant="outline" className={getPriorityColor(task.priority)}>
                     {task.priority} priority
@@ -189,14 +254,14 @@ const TaskDetail = () => {
               {task.subtasks && task.subtasks.length > 0 && (
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground">Subtasks ({completedCount}/{task.subtasks.length})</h4>
-                  {task.subtasks.map((subtask, index) => (
+                  {task.subtasks.map((subtask) => (
                     <div key={subtask.id} className="flex items-center space-x-3 p-3 bg-background rounded-lg">
                       <Checkbox
-                        checked={completedSubtasks[index] || false}
-                        onCheckedChange={() => handleSubtaskToggle(index)}
+                        checked={subtask.completed}
+                        onCheckedChange={(checked) => handleSubtaskToggle(subtask.id, checked as boolean)}
                         disabled={user?.id !== task.assigneeId && user?.role !== 'manager' && user?.role !== 'admin'}
                       />
-                      <span className={`flex-1 ${completedSubtasks[index] ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                      <span className={`flex-1 ${subtask.completed ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                         {subtask.title}
                       </span>
                     </div>
@@ -247,7 +312,7 @@ const TaskDetail = () => {
                   onChange={(e) => setNewComment(e.target.value)}
                   className="flex-1"
                 />
-                <Button onClick={handleAddComment} disabled={!newComment.trim()}>
+                <Button onClick={handleAddComment} disabled={!newComment.trim() || isSubmitting}>
                   <Send className="w-4 h-4" />
                 </Button>
               </div>
@@ -265,21 +330,21 @@ const TaskDetail = () => {
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button
-                  variant={status === 'todo' ? 'default' : 'outline'}
+                  variant={task.status === 'todo' ? 'default' : 'outline'}
                   className="w-full"
                   onClick={() => handleStatusChange('todo')}
                 >
                   To Do
                 </Button>
                 <Button
-                  variant={status === 'in_progress' ? 'default' : 'outline'}
+                  variant={task.status === 'in_progress' ? 'default' : 'outline'}
                   className="w-full"
                   onClick={() => handleStatusChange('in_progress')}
                 >
                   In Progress
                 </Button>
                 <Button
-                  variant={status === 'completed' ? 'default' : 'outline'}
+                  variant={task.status === 'completed' ? 'default' : 'outline'}
                   className="w-full"
                   onClick={() => handleStatusChange('completed')}
                 >

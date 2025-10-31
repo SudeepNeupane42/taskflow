@@ -10,8 +10,12 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { mockTasks, mockUsers } from '@/data/mockData';
-import { TaskStatus, TaskPriority } from '@/types/task';
+import { Task, TaskStatus, TaskPriority } from '@/types/task';
+import { tasksService } from '@/services/tasks';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { CalendarIcon, Save, ArrowLeft, X, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -20,7 +24,10 @@ const EditTask = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
-  const task = mockTasks.find(t => t.id === id);
+  const [task, setTask] = useState<Task | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [employees, setEmployees] = useState<Array<{ id: string; name: string }>>([]);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -34,35 +41,127 @@ const EditTask = () => {
   const [subtasks, setSubtasks] = useState<Array<{ id: string; title: string; completed: boolean }>>([]);
 
   useEffect(() => {
-    if (task) {
-      setFormData({
-        title: task.title,
-        description: task.description,
-        priority: task.priority,
-        status: task.status,
-        assigneeId: task.assigneeId,
-        deadline: task.deadline,
-      });
-      setSubtasks(task.subtasks || []);
+    if (id) {
+      Promise.all([loadTask(), loadEmployees()]);
     }
-  }, [task]);
+  }, [id]);
 
-  const employees = mockUsers.filter(user => user.role === 'employee');
+  const loadTask = async () => {
+    try {
+      setIsLoading(true);
+      const data = await tasksService.getTaskById(id!);
+      if (data) {
+        setTask(data);
+        setFormData({
+          title: data.title,
+          description: data.description,
+          priority: data.priority,
+          status: data.status,
+          assigneeId: data.assigneeId,
+          deadline: data.deadline,
+        });
+        setSubtasks(data.subtasks || []);
+      }
+    } catch (error) {
+      console.error('Error loading task:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load task',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  if (!task) {
+  const loadEmployees = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, name')
+        .order('name');
+      
+      if (error) throw error;
+      setEmployees(data || []);
+    } catch (error) {
+      console.error('Error loading employees:', error);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!task) return;
+
+    setIsSubmitting(true);
+    
+    try {
+      // Update the task
+      await tasksService.updateTask(task.id, {
+        title: formData.title,
+        description: formData.description,
+        status: formData.status,
+        priority: formData.priority,
+        assignee_id: formData.assigneeId,
+        deadline: formData.deadline,
+      });
+
+      // Handle subtask updates
+      const existingSubtaskIds = new Set(task.subtasks?.map(st => st.id) || []);
+      const currentSubtaskIds = new Set(subtasks.map(st => st.id));
+
+      // Delete removed subtasks
+      for (const existingId of existingSubtaskIds) {
+        if (!currentSubtaskIds.has(existingId)) {
+          await tasksService.deleteSubtask(existingId);
+        }
+      }
+
+      // Update or create subtasks
+      for (const subtask of subtasks) {
+        if (existingSubtaskIds.has(subtask.id)) {
+          // Update existing
+          await tasksService.updateSubtask(subtask.id, subtask.completed);
+        } else if (subtask.title.trim()) {
+          // Create new
+          await tasksService.createSubtask(task.id, subtask.title);
+        }
+      }
+      
+      toast({
+        title: 'Success',
+        description: 'Task updated successfully',
+      });
+      navigate(`/tasks/${id}`);
+    } catch (error) {
+      console.error('Error updating task:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update task',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isLoading) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-2xl font-bold text-foreground mb-4">Task Not Found</h2>
-        <Button onClick={() => navigate('/tasks')}>Back to Tasks</Button>
-      </div>
+      <ProtectedRoute allowedRoles={['admin', 'manager']}>
+        <LoadingSpinner />
+      </ProtectedRoute>
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Updating task:', { ...formData, subtasks });
-    navigate(`/tasks/${id}`);
-  };
+  if (!task) {
+    return (
+      <ProtectedRoute allowedRoles={['admin', 'manager']}>
+        <div className="text-center py-12">
+          <h2 className="text-2xl font-bold text-foreground mb-4">Task Not Found</h2>
+          <Button onClick={() => navigate('/tasks')}>Back to Tasks</Button>
+        </div>
+      </ProtectedRoute>
+    );
+  }
 
   const addSubtask = () => {
     const newSubtask = {
@@ -102,6 +201,7 @@ const EditTask = () => {
   };
 
   return (
+    <ProtectedRoute allowedRoles={['admin', 'manager']}>
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -344,9 +444,17 @@ const EditTask = () => {
 
             <Card className="bg-gradient-card shadow-card border-0">
               <CardContent className="p-6">
-                <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90">
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
+                <Button 
+                  type="submit" 
+                  className="w-full bg-gradient-primary hover:opacity-90"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <LoadingSpinner size="sm" className="mr-2" />
+                  ) : (
+                    <Save className="w-4 h-4 mr-2" />
+                  )}
+                  {isSubmitting ? 'Saving...' : 'Save Changes'}
                 </Button>
               </CardContent>
             </Card>
@@ -354,6 +462,7 @@ const EditTask = () => {
         </div>
       </form>
     </div>
+    </ProtectedRoute>
   );
 };
 
