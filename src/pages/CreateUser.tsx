@@ -9,9 +9,12 @@ import { Badge } from '@/components/ui/badge';
 import { UserRole } from '@/types/auth';
 import { ArrowLeft, Save, User, Mail, Shield, Users as UsersIcon } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 const CreateUser = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -20,8 +23,9 @@ const CreateUser = () => {
     confirmPassword: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Basic validation
@@ -39,8 +43,8 @@ const CreateUser = () => {
     
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
     
     if (formData.password !== formData.confirmPassword) {
@@ -50,8 +54,47 @@ const CreateUser = () => {
     setErrors(newErrors);
     
     if (Object.keys(newErrors).length === 0) {
-      console.log('Creating user:', formData);
-      navigate('/users');
+      setIsLoading(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          throw new Error('Not authenticated');
+        }
+
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-user`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            name: formData.name,
+            role: formData.role,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to create user');
+        }
+
+        toast({
+          title: "User created successfully",
+          description: `${formData.name} has been added as a ${formData.role}.`,
+        });
+        navigate('/users');
+      } catch (error: any) {
+        toast({
+          title: "Error creating user",
+          description: error.message,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -170,7 +213,7 @@ const CreateUser = () => {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Enter password (min. 6 characters)..."
+                    placeholder="Enter password (min. 8 characters)..."
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className={errors.password ? 'border-destructive' : ''}
@@ -241,9 +284,9 @@ const CreateUser = () => {
 
             <Card className="bg-gradient-card shadow-card border-0">
               <CardContent className="p-6">
-                <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90">
+                <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={isLoading}>
                   <Save className="w-4 h-4 mr-2" />
-                  Create User
+                  {isLoading ? 'Creating User...' : 'Create User'}
                 </Button>
               </CardContent>
             </Card>

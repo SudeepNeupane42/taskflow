@@ -5,7 +5,6 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<{ error: any }>;
-  signup: (email: string, password: string, name: string, role: UserRole) => Promise<{ error: any }>;
   logout: () => Promise<void>;
   session: Session | null;
 }
@@ -91,24 +90,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
-  const signup = async (email: string, password: string, name: string, role: UserRole) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          name,
-          role,
-        },
-      },
-    });
-    
-    return { error };
-  };
-
   const login = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -126,7 +107,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, session, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, session, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
