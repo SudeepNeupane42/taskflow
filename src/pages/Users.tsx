@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,32 +6,53 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { mockUsers, getTasksByAssignee } from '@/data/mockData';
 import { UserRole } from '@/types/auth';
 import { Search, UserPlus, Edit, Trash2, Mail, Shield, Users as UsersIcon } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { usersService } from '@/services/users';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const Users = () => {
+  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
+  const [userStats, setUserStats] = useState<Map<string, any>>(new Map());
 
-  const filteredUsers = mockUsers.filter(user => {
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    try {
+      const usersData = await usersService.getAllUsers();
+      setUsers(usersData);
+
+      // Load stats for all users
+      const statsMap = new Map();
+      await Promise.all(
+        usersData.map(async (user) => {
+          if (user.role === 'employee') {
+            const stats = await usersService.getUserStats(user.id);
+            statsMap.set(user.id, stats);
+          }
+        })
+      );
+      setUserStats(statsMap);
+    } catch (error) {
+      console.error('Error loading users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredUsers = users.filter(user => {
     const matchesSearch = 
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
     return matchesSearch && matchesRole;
   });
-
-  const getUserStats = (userId: string) => {
-    const userTasks = getTasksByAssignee(userId);
-    const completedTasks = userTasks.filter(task => task.status === 'completed').length;
-    return {
-      totalTasks: userTasks.length,
-      completedTasks,
-      completionRate: userTasks.length ? Math.round((completedTasks / userTasks.length) * 100) : 0
-    };
-  };
 
   const getRoleBadgeColor = (role: UserRole) => {
     switch (role) {
@@ -42,10 +63,18 @@ const Users = () => {
     }
   };
 
-  const totalUsers = mockUsers.length;
-  const adminCount = mockUsers.filter(u => u.role === 'admin').length;
-  const managerCount = mockUsers.filter(u => u.role === 'manager').length;
-  const employeeCount = mockUsers.filter(u => u.role === 'employee').length;
+  const totalUsers = users.length;
+  const adminCount = users.filter(u => u.role === 'admin').length;
+  const managerCount = users.filter(u => u.role === 'manager').length;
+  const employeeCount = users.filter(u => u.role === 'employee').length;
+
+  if (loading) {
+    return (
+      <ProtectedRoute allowedRoles={['admin']}>
+        <LoadingSpinner />
+      </ProtectedRoute>
+    );
+  }
 
   return (
     <ProtectedRoute allowedRoles={['admin']}>
@@ -149,7 +178,7 @@ const Users = () => {
       {/* Users List */}
       <div className="grid grid-cols-1 gap-4">
         {filteredUsers.map((user) => {
-          const stats = getUserStats(user.id);
+          const stats = userStats.get(user.id) || { totalTasks: 0, completedTasks: 0, completionRate: 0 };
           
           return (
             <Card key={user.id} className="bg-gradient-card shadow-card border-0">

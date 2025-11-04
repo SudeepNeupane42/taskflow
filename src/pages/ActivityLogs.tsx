@@ -1,66 +1,60 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { mockActivityLogs, getRecentActivity } from '@/data/activityData';
-import { ActivityType } from '@/types/activity';
 import { Search, Clock, User, FileText, CheckSquare, Settings } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { activityLogsService } from '@/services/activityLogs';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const ActivityLogs = () => {
+  const [loading, setLoading] = useState(true);
+  const [logs, setLogs] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [entityFilter, setEntityFilter] = useState<string>('all');
 
-  const filteredLogs = mockActivityLogs.filter(log => {
-    const matchesSearch = 
-      log.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.userName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = typeFilter === 'all' || log.type === typeFilter;
-    const matchesEntity = entityFilter === 'all' || log.entityType === entityFilter;
-    return matchesSearch && matchesType && matchesEntity;
-  });
+  useEffect(() => {
+    loadLogs();
+  }, []);
 
-  const getActivityIcon = (type: ActivityType) => {
-    switch (type) {
-      case 'task_created':
-      case 'task_updated':
-      case 'task_assigned':
-        return <CheckSquare className="w-4 h-4" />;
-      case 'task_completed':
-        return <CheckSquare className="w-4 h-4 text-success" />;
-      case 'task_commented':
-      case 'task_attachment_added':
-        return <FileText className="w-4 h-4" />;
-      case 'user_created':
-      case 'user_updated':
-      case 'user_role_changed':
-        return <User className="w-4 h-4" />;
-      case 'login':
-      case 'logout':
-        return <Settings className="w-4 h-4" />;
-      default:
-        return <Clock className="w-4 h-4" />;
+  const loadLogs = async () => {
+    try {
+      const data = await activityLogsService.getAllActivityLogs();
+      setLogs(data);
+    } catch (error) {
+      console.error('Error loading activity logs:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const getActivityColor = (type: ActivityType) => {
-    switch (type) {
-      case 'task_completed':
-        return 'bg-success text-success-foreground';
-      case 'task_created':
-      case 'task_assigned':
-        return 'bg-primary text-primary-foreground';
-      case 'user_created':
-      case 'user_updated':
-        return 'bg-accent text-accent-foreground';
-      case 'login':
-      case 'logout':
-        return 'bg-muted text-muted-foreground';
-      default:
-        return 'bg-secondary text-secondary-foreground';
-    }
+  const filteredLogs = logs.filter(log => {
+    const matchesSearch = 
+      log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.userName && log.userName.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesType = typeFilter === 'all' || log.action === typeFilter;
+    const matchesEntity = entityFilter === 'all' || log.entity_type === entityFilter;
+    return matchesSearch && matchesType && matchesEntity;
+  });
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
+  const getActivityIcon = (action: string) => {
+    if (action.includes('task')) return <CheckSquare className="w-4 h-4" />;
+    if (action.includes('user')) return <User className="w-4 h-4" />;
+    if (action.includes('comment')) return <FileText className="w-4 h-4" />;
+    return <Clock className="w-4 h-4" />;
+  };
+
+  const getActivityColor = (action: string) => {
+    if (action.includes('completed')) return 'bg-success text-success-foreground';
+    if (action.includes('created')) return 'bg-primary text-primary-foreground';
+    if (action.includes('updated')) return 'bg-accent text-accent-foreground';
+    return 'bg-secondary text-secondary-foreground';
   };
 
   return (
@@ -78,7 +72,7 @@ const ActivityLogs = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Activities</p>
-                <p className="text-2xl font-bold text-foreground">{mockActivityLogs.length}</p>
+                <p className="text-2xl font-bold text-foreground">{logs.length}</p>
               </div>
               <Clock className="w-8 h-8 text-primary" />
             </div>
@@ -91,7 +85,7 @@ const ActivityLogs = () => {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Task Activities</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {mockActivityLogs.filter(log => log.entityType === 'task').length}
+                  {logs.filter(log => log.entity_type === 'task').length}
                 </p>
               </div>
               <CheckSquare className="w-8 h-8 text-success" />
@@ -105,7 +99,7 @@ const ActivityLogs = () => {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">User Activities</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {mockActivityLogs.filter(log => log.entityType === 'user').length}
+                  {logs.filter(log => log.entity_type === 'user').length}
                 </p>
               </div>
               <User className="w-8 h-8 text-accent" />
@@ -119,7 +113,11 @@ const ActivityLogs = () => {
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Recent (24h)</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {getRecentActivity().length}
+                  {logs.filter(log => {
+                    const dayAgo = new Date();
+                    dayAgo.setDate(dayAgo.getDate() - 1);
+                    return new Date(log.created_at) > dayAgo;
+                  }).length}
                 </p>
               </div>
               <Clock className="w-8 h-8 text-destructive" />
@@ -188,34 +186,34 @@ const ActivityLogs = () => {
               </div>
             ) : (
               filteredLogs
-                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
                 .map((log) => (
                   <div key={log.id} className="flex items-start gap-4 p-4 rounded-lg border bg-background/50">
-                    <div className={`p-2 rounded-full ${getActivityColor(log.type)}`}>
-                      {getActivityIcon(log.type)}
+                    <div className={`p-2 rounded-full ${getActivityColor(log.action)}`}>
+                      {getActivityIcon(log.action)}
                     </div>
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <p className="text-sm font-medium text-foreground">
-                            {log.description}
+                            {log.action}
                           </p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            by {log.userName} • {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
+                            by {log.userName || 'Unknown'} • {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge variant="outline" className="text-xs">
-                            {log.entityType}
+                            {log.entity_type}
                           </Badge>
-                          <Badge className={getActivityColor(log.type)}>
-                            {log.type.replace('_', ' ')}
+                          <Badge className={getActivityColor(log.action)}>
+                            {log.action.replace('_', ' ')}
                           </Badge>
                         </div>
                       </div>
                       
-                      {log.metadata && (
+                      {log.metadata && Object.keys(log.metadata).length > 0 && (
                         <div className="mt-2 p-2 bg-muted/50 rounded text-xs text-muted-foreground">
                           <pre>{JSON.stringify(log.metadata, null, 2)}</pre>
                         </div>
