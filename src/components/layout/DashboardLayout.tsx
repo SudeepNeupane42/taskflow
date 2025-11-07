@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { AppSidebar } from './AppSidebar';
 import BreadcrumbNavigation from './Breadcrumb';
 import QuickActions from './QuickActions';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 import { UserRole } from '@/types/auth';
 
 interface DashboardLayoutProps {
@@ -18,8 +18,7 @@ const DashboardLayout = ({ children, userRole, userName, onLogout }: DashboardLa
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar userRole={userRole} userName={userName} onLogout={onLogout} />
         <div className="flex-1 flex flex-col w-full">
-          <header className="flex h-14 items-center gap-3 border-b px-6 bg-background">
-            <SidebarTrigger />
+          <header className="flex h-14 items-center border-b px-4 bg-background">
             <BreadcrumbNavigation userRole={userRole} />
           </header>
           <main className="flex-1 p-6 w-full max-w-full">
