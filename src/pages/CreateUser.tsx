@@ -61,24 +61,17 @@ const CreateUser = () => {
           throw new Error('Not authenticated');
         }
 
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-user`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
+        const { data, error } = await supabase.functions.invoke('create-user', {
+          body: {
             email: formData.email,
             password: formData.password,
             name: formData.name,
             role: formData.role,
-          }),
+          },
         });
 
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || 'Failed to create user');
+        if (error) {
+          throw new Error(error.message || 'Failed to create user');
         }
 
         toast({
@@ -124,7 +117,7 @@ const CreateUser = () => {
 
   return (
     <ProtectedRoute allowedRoles={['admin']}>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">

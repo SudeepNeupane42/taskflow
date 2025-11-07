@@ -8,14 +8,18 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
-import { getTasksByAssignee } from '@/data/mockData';
 import { UserRole } from '@/types/auth';
 import { User, Mail, Shield, Save, Camera, Bell, Lock, Eye } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { tasksService } from '@/services/tasks';
+import { useEffect } from 'react';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const Profile = () => {
   const { user } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [userTasks, setUserTasks] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -32,7 +36,26 @@ const Profile = () => {
     systemAlerts: true,
   });
 
-  const userTasks = user ? getTasksByAssignee(user.id) : [];
+  useEffect(() => {
+    if (user) {
+      loadUserTasks();
+    }
+  }, [user]);
+
+  const loadUserTasks = async () => {
+    if (!user) return;
+    
+    try {
+      setIsLoading(true);
+      const tasks = await tasksService.getTasksByAssignee(user.id);
+      setUserTasks(tasks);
+    } catch (error) {
+      console.error('Error loading tasks:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const completedTasks = userTasks.filter(task => task.status === 'completed').length;
   const inProgressTasks = userTasks.filter(task => task.status === 'in_progress').length;
 
@@ -57,9 +80,17 @@ const Profile = () => {
     }
   };
 
+  if (isLoading) {
+    return (
+      <ProtectedRoute>
+        <LoadingSpinner />
+      </ProtectedRoute>
+    );
+  }
+
   return (
     <ProtectedRoute>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

@@ -22,12 +22,10 @@ const DashboardLayout = ({ children, userRole, userName, onLogout }: DashboardLa
             <SidebarTrigger className="-ml-1" />
             <div className="flex-1" />
           </header>
-          <main className="flex-1 p-6">
-            <div className="max-w-7xl mx-auto">
-              <BreadcrumbNavigation userRole={userRole} />
-              <QuickActions userRole={userRole} />
-              {children}
-            </div>
+          <main className="flex-1 p-6 w-full">
+            <BreadcrumbNavigation userRole={userRole} />
+            <QuickActions userRole={userRole} />
+            {children}
           </main>
         </SidebarInset>
       </div>

@@ -225,14 +225,20 @@ const Users = () => {
                   </div>
 
                   <div className="flex flex-col gap-2 lg:w-32">
-                    <Button variant="outline" size="sm" className="w-full">
-                      <Edit className="w-4 h-4 mr-1" />
-                      Edit
-                    </Button>
+                    <Link to={`/users/edit/${user.id}`}>
+                      <Button variant="outline" size="sm" className="w-full">
+                        <Edit className="w-4 h-4 mr-1" />
+                        Edit
+                      </Button>
+                    </Link>
                     <Button 
                       variant="outline" 
                       size="sm" 
                       className="w-full text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                      onClick={() => {
+                        // TODO: Implement delete functionality
+                        console.log('Delete user:', user.id);
+                      }}
                     >
                       <Trash2 className="w-4 h-4 mr-1" />
                       Delete
