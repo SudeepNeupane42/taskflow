@@ -8,8 +8,8 @@ export const tasksService = {
       .from('tasks')
       .select(`
         *,
-        assignee:profiles!tasks_assignee_id_fkey(name, email, avatar),
-        creator:profiles!tasks_created_by_fkey(name, email),
+        assignee:profiles!assignee_id(name, email, avatar),
+        creator:profiles!created_by(name, email),
         subtasks(*),
         task_comments(id, content, created_at, user_id),
         task_attachments(*)
@@ -27,8 +27,8 @@ export const tasksService = {
       .from('tasks')
       .select(`
         *,
-        assignee:profiles!tasks_assignee_id_fkey(name, email, avatar),
-        creator:profiles!tasks_created_by_fkey(name, email),
+        assignee:profiles!assignee_id(name, email, avatar),
+        creator:profiles!created_by(name, email),
         subtasks(*),
         task_comments(id, content, created_at, user_id),
         task_attachments(*)
@@ -47,8 +47,8 @@ export const tasksService = {
       .from('tasks')
       .select(`
         *,
-        assignee:profiles!tasks_assignee_id_fkey(name, email, avatar),
-        creator:profiles!tasks_created_by_fkey(name, email),
+        assignee:profiles!assignee_id(name, email, avatar),
+        creator:profiles!created_by(name, email),
         subtasks(*),
         task_comments(id, content, created_at, user_id),
         task_attachments(*)
@@ -91,8 +91,8 @@ export const tasksService = {
       })
       .select(`
         *,
-        assignee:profiles!tasks_assignee_id_fkey(name, email, avatar),
-        creator:profiles!tasks_created_by_fkey(name, email),
+        assignee:profiles!assignee_id(name, email, avatar),
+        creator:profiles!created_by(name, email),
         subtasks(*),
         task_comments(id, content, created_at, user_id),
         task_attachments(*)
@@ -128,8 +128,8 @@ export const tasksService = {
       .eq('id', taskId)
       .select(`
         *,
-        assignee:profiles!tasks_assignee_id_fkey(name, email, avatar),
-        creator:profiles!tasks_created_by_fkey(name, email),
+        assignee:profiles!assignee_id(name, email, avatar),
+        creator:profiles!created_by(name, email),
         subtasks(*),
         task_comments(id, content, created_at, user_id),
         task_attachments(*)
