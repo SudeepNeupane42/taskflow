@@ -31,6 +31,10 @@ import {
 } from '@/components/ui/sidebar';
 import { UserRole } from '@/types/auth';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { reportsService } from '@/services/reports';
+import { notificationsService } from '@/services/notifications';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AppSidebarProps {
   userRole: UserRole;
@@ -42,6 +46,34 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
   const { state } = useSidebar();
   const location = useLocation();
   const isCollapsed = state === 'collapsed';
+  const [taskCount, setTaskCount] = useState<number>(0);
+  const [notificationCount, setNotificationCount] = useState<number>(0);
+
+  useEffect(() => {
+    loadCounts();
+  }, [userRole]);
+
+  const loadCounts = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      // Load task count based on role
+      if (userRole === 'admin' || userRole === 'manager') {
+        const count = await reportsService.getAllTasksCount();
+        setTaskCount(count);
+      } else {
+        const count = await reportsService.getUserTaskCount(session.user.id);
+        setTaskCount(count);
+      }
+
+      // Load notification count
+      const notifCount = await notificationsService.getUnreadCount(session.user.id);
+      setNotificationCount(notifCount);
+    } catch (error) {
+      console.error('Error loading counts:', error);
+    }
+  };
 
   const getNavGroups = () => {
     const baseGroup = {
@@ -54,18 +86,18 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
     const taskGroups = userRole === 'admin' ? {
       label: 'Task Management',
       items: [
-        { icon: CheckSquare, label: 'All Tasks', href: '/tasks', badge: '12' },
+        { icon: CheckSquare, label: 'All Tasks', href: '/tasks', badge: taskCount > 0 ? taskCount.toString() : undefined },
       ]
     } : userRole === 'manager' ? {
       label: 'Task Management', 
       items: [
-        { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks', badge: '8' },
+        { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks', badge: taskCount > 0 ? taskCount.toString() : undefined },
         { icon: Plus, label: 'Create Task', href: '/tasks/new' },
       ]
     } : {
       label: 'My Work',
       items: [
-        { icon: CheckSquare, label: 'My Tasks', href: '/my-tasks', badge: '5' },
+        { icon: CheckSquare, label: 'My Tasks', href: '/my-tasks', badge: taskCount > 0 ? taskCount.toString() : undefined },
       ]
     };
 
@@ -93,7 +125,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
     const personalGroup = {
       label: 'Personal',
       items: [
-        { icon: Bell, label: 'Notifications', href: '/notifications', badge: '3' },
+        { icon: Bell, label: 'Notifications', href: '/notifications', badge: notificationCount > 0 ? notificationCount.toString() : undefined },
         { icon: UserCircle, label: 'Profile', href: '/profile' },
         { icon: Settings, label: 'Settings', href: '/settings' },
       ]

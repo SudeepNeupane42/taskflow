@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { TaskStatusChart, PriorityChart } from '@/components/charts/TaskChart';
-import { getTaskStats, getPriorityStats, getTopPerformers, mockTasks } from '@/data/mockData';
+import { reportsService } from '@/services/reports';
 import { 
   BarChart3, 
   Download, 
@@ -17,21 +17,53 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { toast } from 'sonner';
 
 const Reports = () => {
   const [dateRange, setDateRange] = useState('last_30_days');
   const [reportType, setReportType] = useState('overview');
+  const [taskStats, setTaskStats] = useState({ total: 0, completed: 0, inProgress: 0, todo: 0, overdue: 0 });
+  const [priorityStats, setPriorityStats] = useState({ high: 0, medium: 0, low: 0 });
+  const [topPerformers, setTopPerformers] = useState<any[]>([]);
+  const [recentCompletions, setRecentCompletions] = useState<any[]>([]);
+  const [upcomingDeadlines, setUpcomingDeadlines] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const taskStats = getTaskStats();
-  const priorityStats = getPriorityStats();
-  const topPerformers = getTopPerformers();
+  useEffect(() => {
+    loadReportData();
+  }, []);
+
+  const loadReportData = async () => {
+    try {
+      setLoading(true);
+      const [stats, priority, performers, completions, deadlines] = await Promise.all([
+        reportsService.getTaskStats(),
+        reportsService.getPriorityStats(),
+        reportsService.getTopPerformers(),
+        reportsService.getRecentCompletedTasks(),
+        reportsService.getUpcomingDeadlines(),
+      ]);
+
+      setTaskStats(stats);
+      setPriorityStats(priority);
+      setTopPerformers(performers);
+      setRecentCompletions(completions);
+      setUpcomingDeadlines(deadlines);
+    } catch (error) {
+      console.error('Error loading report data:', error);
+      toast.error('Failed to load report data');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const generateReport = () => {
-    console.log('Generating report:', { dateRange, reportType });
+    loadReportData();
+    toast.success('Report generated successfully');
   };
 
   const exportReport = (format: string) => {
-    console.log('Exporting report as:', format);
+    toast.info(`Export as ${format} - Feature coming soon`);
   };
 
   const completionRate = taskStats.total > 0 
@@ -216,16 +248,19 @@ const Reports = () => {
             <CardTitle>Recent Completions</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {mockTasks
-              .filter(task => task.status === 'completed')
-              .slice(0, 5)
-              .map((task) => (
+            {loading ? (
+              <div className="text-sm text-muted-foreground">Loading...</div>
+            ) : recentCompletions.length > 0 ? (
+              recentCompletions.map((task) => (
                 <div key={task.id} className="p-3 bg-background rounded-lg">
                   <p className="font-medium text-foreground text-sm line-clamp-1">{task.title}</p>
                   <p className="text-xs text-muted-foreground">{task.assigneeName}</p>
                   <p className="text-xs text-success">Completed {format(task.updatedAt, 'MMM dd')}</p>
                 </div>
-              ))}
+              ))
+            ) : (
+              <div className="text-sm text-muted-foreground">No completed tasks</div>
+            )}
           </CardContent>
         </Card>
 
@@ -238,11 +273,10 @@ const Reports = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {mockTasks
-              .filter(task => task.status !== 'completed')
-              .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
-              .slice(0, 5)
-              .map((task) => {
+            {loading ? (
+              <div className="text-sm text-muted-foreground">Loading...</div>
+            ) : upcomingDeadlines.length > 0 ? (
+              upcomingDeadlines.map((task) => {
                 const daysLeft = Math.ceil(
                   (new Date(task.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
                 );
@@ -270,7 +304,10 @@ const Reports = () => {
                     </div>
                   </div>
                 );
-              })}
+              })
+            ) : (
+              <div className="text-sm text-muted-foreground">No upcoming deadlines</div>
+            )}
           </CardContent>
         </Card>
       </div>
