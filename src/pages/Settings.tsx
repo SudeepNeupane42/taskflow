@@ -19,14 +19,13 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+type SettingsSection = 'notifications' | 'security' | 'appearance' | 'general';
+
 const Settings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [activeSection, setActiveSection] = useState<SettingsSection>('notifications');
   const [settings, setSettings] = useState({
-    // Profile settings
-    name: user?.name || '',
-    email: user?.email || '',
-    
     // Notification settings
     emailNotifications: true,
     pushNotifications: true,
@@ -40,10 +39,15 @@ const Settings = () => {
     // Appearance settings
     theme: 'system',
     compactMode: false,
+    language: 'en',
     
     // Security settings
     twoFactorAuth: false,
     sessionTimeout: '30',
+    
+    // General settings
+    autoSave: true,
+    soundEffects: true,
   });
 
   const handleSave = () => {
@@ -56,8 +60,6 @@ const Settings = () => {
 
   const handleReset = () => {
     setSettings({
-      name: user?.name || '',
-      email: user?.email || '',
       emailNotifications: true,
       pushNotifications: true,
       taskReminders: true,
@@ -66,8 +68,11 @@ const Settings = () => {
       activityTracking: true,
       theme: 'system',
       compactMode: false,
+      language: 'en',
       twoFactorAuth: false,
       sessionTimeout: '30',
+      autoSave: true,
+      soundEffects: true,
     });
     toast({
       title: "Settings reset",
@@ -100,19 +105,35 @@ const Settings = () => {
           <Card className="bg-gradient-card shadow-card border-0">
             <CardContent className="p-4">
               <nav className="space-y-2">
-                <Button variant="ghost" className="w-full justify-start text-left">
+                <Button 
+                  variant="ghost" 
+                  className={`w-full justify-start text-left ${activeSection === 'notifications' ? 'bg-accent' : ''}`}
+                  onClick={() => setActiveSection('notifications')}
+                >
                   <Bell className="w-4 h-4 mr-2" />
                   Notifications
                 </Button>
-                <Button variant="ghost" className="w-full justify-start text-left">
+                <Button 
+                  variant="ghost" 
+                  className={`w-full justify-start text-left ${activeSection === 'security' ? 'bg-accent' : ''}`}
+                  onClick={() => setActiveSection('security')}
+                >
                   <Shield className="w-4 h-4 mr-2" />
                   Privacy & Security
                 </Button>
-                <Button variant="ghost" className="w-full justify-start text-left">
+                <Button 
+                  variant="ghost" 
+                  className={`w-full justify-start text-left ${activeSection === 'appearance' ? 'bg-accent' : ''}`}
+                  onClick={() => setActiveSection('appearance')}
+                >
                   <Palette className="w-4 h-4 mr-2" />
                   Appearance
                 </Button>
-                <Button variant="ghost" className="w-full justify-start text-left">
+                <Button 
+                  variant="ghost" 
+                  className={`w-full justify-start text-left ${activeSection === 'general' ? 'bg-accent' : ''}`}
+                  onClick={() => setActiveSection('general')}
+                >
                   <Globe className="w-4 h-4 mr-2" />
                   General
                 </Button>
@@ -124,118 +145,210 @@ const Settings = () => {
         {/* Settings Content */}
         <div className="lg:col-span-3 space-y-6">
           {/* Notification Settings */}
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="w-5 h-5" />
-                Notification Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Email Notifications</Label>
-                  <p className="text-sm text-muted-foreground">Receive notifications via email</p>
-                </div>
-                <Switch 
-                  checked={settings.emailNotifications}
-                  onCheckedChange={(checked) => setSettings(prev => ({ ...prev, emailNotifications: checked }))}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Push Notifications</Label>
-                  <p className="text-sm text-muted-foreground">Receive browser push notifications</p>
-                </div>
-                <Switch 
-                  checked={settings.pushNotifications}
-                  onCheckedChange={(checked) => setSettings(prev => ({ ...prev, pushNotifications: checked }))}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Task Reminders</Label>
-                  <p className="text-sm text-muted-foreground">Get reminded about upcoming deadlines</p>
-                </div>
-                <Switch 
-                  checked={settings.taskReminders}
-                  onCheckedChange={(checked) => setSettings(prev => ({ ...prev, taskReminders: checked }))}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Weekly Reports</Label>
-                  <p className="text-sm text-muted-foreground">Receive weekly productivity reports</p>
-                </div>
-                <Switch 
-                  checked={settings.weeklyReports}
-                  onCheckedChange={(checked) => setSettings(prev => ({ ...prev, weeklyReports: checked }))}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Security Settings */}
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="w-5 h-5" />
-                Privacy & Security
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Two-Factor Authentication</Label>
-                  <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {settings.twoFactorAuth && (
-                    <Badge variant="secondary" className="bg-success text-success-foreground">
-                      Enabled
-                    </Badge>
-                  )}
+          {activeSection === 'notifications' && (
+            <Card className="bg-gradient-card shadow-card border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="w-5 h-5" />
+                  Notification Preferences
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Email Notifications</Label>
+                    <p className="text-sm text-muted-foreground">Receive notifications via email</p>
+                  </div>
                   <Switch 
-                    checked={settings.twoFactorAuth}
-                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, twoFactorAuth: checked }))}
+                    checked={settings.emailNotifications}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, emailNotifications: checked }))}
                   />
                 </div>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Activity Tracking</Label>
-                  <p className="text-sm text-muted-foreground">Track your activity for analytics</p>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Push Notifications</Label>
+                    <p className="text-sm text-muted-foreground">Receive browser push notifications</p>
+                  </div>
+                  <Switch 
+                    checked={settings.pushNotifications}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, pushNotifications: checked }))}
+                  />
                 </div>
-                <Switch 
-                  checked={settings.activityTracking}
-                  onCheckedChange={(checked) => setSettings(prev => ({ ...prev, activityTracking: checked }))}
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="session-timeout">Session Timeout (minutes)</Label>
-                <Input 
-                  id="session-timeout"
-                  type="number"
-                  value={settings.sessionTimeout}
-                  onChange={(e) => setSettings(prev => ({ ...prev, sessionTimeout: e.target.value }))}
-                  className="w-32"
-                />
-              </div>
-              
-              <div className="flex items-start gap-2 p-3 bg-warning/10 border border-warning/20 rounded-lg">
-                <AlertCircle className="w-4 h-4 text-warning mt-0.5" />
-                <div className="text-sm">
-                  <p className="font-medium text-warning">Security Notice</p>
-                  <p className="text-muted-foreground">Your account security settings will affect all your devices.</p>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Task Reminders</Label>
+                    <p className="text-sm text-muted-foreground">Get reminded about upcoming deadlines</p>
+                  </div>
+                  <Switch 
+                    checked={settings.taskReminders}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, taskReminders: checked }))}
+                  />
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Weekly Reports</Label>
+                    <p className="text-sm text-muted-foreground">Receive weekly productivity reports</p>
+                  </div>
+                  <Switch 
+                    checked={settings.weeklyReports}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, weeklyReports: checked }))}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Security Settings */}
+          {activeSection === 'security' && (
+            <Card className="bg-gradient-card shadow-card border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="w-5 h-5" />
+                  Privacy & Security
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Two-Factor Authentication</Label>
+                    <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {settings.twoFactorAuth && (
+                      <Badge variant="secondary" className="bg-success text-success-foreground">
+                        Enabled
+                      </Badge>
+                    )}
+                    <Switch 
+                      checked={settings.twoFactorAuth}
+                      onCheckedChange={(checked) => setSettings(prev => ({ ...prev, twoFactorAuth: checked }))}
+                    />
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Activity Tracking</Label>
+                    <p className="text-sm text-muted-foreground">Track your activity for analytics</p>
+                  </div>
+                  <Switch 
+                    checked={settings.activityTracking}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, activityTracking: checked }))}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="session-timeout">Session Timeout (minutes)</Label>
+                  <Input 
+                    id="session-timeout"
+                    type="number"
+                    value={settings.sessionTimeout}
+                    onChange={(e) => setSettings(prev => ({ ...prev, sessionTimeout: e.target.value }))}
+                    className="w-32"
+                  />
+                </div>
+                
+                <div className="flex items-start gap-2 p-3 bg-warning/10 border border-warning/20 rounded-lg">
+                  <AlertCircle className="w-4 h-4 text-warning mt-0.5" />
+                  <div className="text-sm">
+                    <p className="font-medium text-warning">Security Notice</p>
+                    <p className="text-muted-foreground">Your account security settings will affect all your devices.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Appearance Settings */}
+          {activeSection === 'appearance' && (
+            <Card className="bg-gradient-card shadow-card border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Palette className="w-5 h-5" />
+                  Appearance
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="theme">Theme</Label>
+                  <select 
+                    id="theme"
+                    value={settings.theme}
+                    onChange={(e) => setSettings(prev => ({ ...prev, theme: e.target.value }))}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="system">System</option>
+                  </select>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Compact Mode</Label>
+                    <p className="text-sm text-muted-foreground">Use a more compact layout</p>
+                  </div>
+                  <Switch 
+                    checked={settings.compactMode}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, compactMode: checked }))}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="language">Language</Label>
+                  <select 
+                    id="language"
+                    value={settings.language}
+                    onChange={(e) => setSettings(prev => ({ ...prev, language: e.target.value }))}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                    <option value="en">English</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                  </select>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* General Settings */}
+          {activeSection === 'general' && (
+            <Card className="bg-gradient-card shadow-card border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Globe className="w-5 h-5" />
+                  General
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Auto-Save</Label>
+                    <p className="text-sm text-muted-foreground">Automatically save your work</p>
+                  </div>
+                  <Switch 
+                    checked={settings.autoSave}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, autoSave: checked }))}
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Sound Effects</Label>
+                    <p className="text-sm text-muted-foreground">Play sounds for notifications and actions</p>
+                  </div>
+                  <Switch 
+                    checked={settings.soundEffects}
+                    onCheckedChange={(checked) => setSettings(prev => ({ ...prev, soundEffects: checked }))}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
