@@ -6,11 +6,10 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+
 import { useAuth } from '@/contexts/AuthContext';
 import { 
   Settings as SettingsIcon, 
-  User, 
   Bell, 
   Shield, 
   Palette, 
@@ -101,10 +100,6 @@ const Settings = () => {
           <Card className="bg-gradient-card shadow-card border-0">
             <CardContent className="p-4">
               <nav className="space-y-2">
-                <Button variant="ghost" className="w-full justify-start text-left">
-                  <User className="w-4 h-4 mr-2" />
-                  Profile
-                </Button>
                 <Button variant="ghost" className="w-full justify-start text-left">
                   <Bell className="w-4 h-4 mr-2" />
                   Notifications
