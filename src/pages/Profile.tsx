@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,14 +12,19 @@ import { UserRole } from '@/types/auth';
 import { User, Mail, Shield, Save, Camera, Bell, Lock, Eye } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { tasksService } from '@/services/tasks';
-import { useEffect } from 'react';
+import { usersService } from '@/services/users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import { useToast } from '@/hooks/use-toast';
 
 const Profile = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [userTasks, setUserTasks] = useState<any[]>([]);
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(user?.avatar);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -59,9 +64,81 @@ const Profile = () => {
   const completedTasks = userTasks.filter(task => task.status === 'completed').length;
   const inProgressTasks = userTasks.filter(task => task.status === 'in_progress').length;
 
-  const handleSave = () => {
-    console.log('Updating profile:', formData);
-    setIsEditing(false);
+  const handleSave = async () => {
+    if (!user) return;
+    
+    try {
+      setIsSaving(true);
+      await usersService.updateProfile(user.id, {
+        name: formData.name,
+        email: formData.email,
+        avatar: avatarUrl,
+      });
+      
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been updated successfully.",
+      });
+      setIsEditing(false);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    if (isEditing) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image under 5MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select an image file.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      const publicUrl = await usersService.uploadAvatar(user.id, file);
+      setAvatarUrl(publicUrl);
+      
+      toast({
+        title: "Avatar uploaded",
+        description: "Your profile picture has been updated.",
+      });
+    } catch (error) {
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload avatar. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const getRoleIcon = (role: UserRole) => {
@@ -101,11 +178,12 @@ const Profile = () => {
           onClick={() => isEditing ? handleSave() : setIsEditing(true)}
           className={isEditing ? "bg-gradient-primary hover:opacity-90" : ""}
           variant={isEditing ? "default" : "outline"}
+          disabled={isSaving}
         >
           {isEditing ? (
             <>
               <Save className="w-4 h-4 mr-2" />
-              Save Changes
+              {isSaving ? 'Saving...' : 'Save Changes'}
             </>
           ) : (
             'Edit Profile'
@@ -124,7 +202,15 @@ const Profile = () => {
             <CardContent className="space-y-4">
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  <Avatar className="w-24 h-24">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <Avatar className="w-24 h-24 cursor-pointer" onClick={handleAvatarClick}>
+                    {avatarUrl && <AvatarImage src={avatarUrl} alt={user?.name} />}
                     <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
                       {user?.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
@@ -134,6 +220,8 @@ const Profile = () => {
                       size="icon" 
                       variant="outline" 
                       className="absolute -bottom-2 -right-2 rounded-full w-8 h-8"
+                      onClick={handleAvatarClick}
+                      disabled={isSaving}
                     >
                       <Camera className="w-4 h-4" />
                     </Button>
