@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-
+import { useTheme } from 'next-themes';
 import { useAuth } from '@/contexts/AuthContext';
 import { 
   Settings as SettingsIcon, 
@@ -24,6 +24,7 @@ type SettingsSection = 'notifications' | 'security' | 'appearance' | 'general';
 const Settings = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
   const [activeSection, setActiveSection] = useState<SettingsSection>('notifications');
   const [settings, setSettings] = useState({
     // Notification settings
@@ -276,8 +277,8 @@ const Settings = () => {
                   <Label htmlFor="theme">Theme</Label>
                   <select 
                     id="theme"
-                    value={settings.theme}
-                    onChange={(e) => setSettings(prev => ({ ...prev, theme: e.target.value }))}
+                    value={theme}
+                    onChange={(e) => setTheme(e.target.value)}
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     <option value="light">Light</option>
