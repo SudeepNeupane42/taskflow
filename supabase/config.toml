@@ -1,1 +1,4 @@
 project_id = "mxkvxdpavzuvgmiawjxr"
+
+[functions.create-notification]
+verify_jwt = true

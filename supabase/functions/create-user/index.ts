@@ -51,9 +51,62 @@ serve(async (req: Request) => {
 
     const { email, password, name, role }: CreateUserRequest = await req.json();
 
-    // Validate input
-    if (!email || !password || !name || !role) {
-      throw new Error("Missing required fields");
+    // Comprehensive input validation
+    const errors: string[] = [];
+
+    // Validate email
+    if (!email || typeof email !== 'string') {
+      errors.push('Email is required');
+    } else {
+      const trimmedEmail = email.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        errors.push('Invalid email format');
+      }
+      if (trimmedEmail.length > 255) {
+        errors.push('Email must be 255 characters or less');
+      }
+    }
+
+    // Validate password
+    if (!password || typeof password !== 'string') {
+      errors.push('Password is required');
+    } else {
+      if (password.length < 8) {
+        errors.push('Password must be at least 8 characters');
+      }
+      if (password.length > 128) {
+        errors.push('Password must be 128 characters or less');
+      }
+      if (!/[A-Z]/.test(password)) {
+        errors.push('Password must contain at least one uppercase letter');
+      }
+      if (!/[0-9]/.test(password)) {
+        errors.push('Password must contain at least one number');
+      }
+    }
+
+    // Validate name
+    if (!name || typeof name !== 'string') {
+      errors.push('Name is required');
+    } else {
+      const trimmedName = name.trim();
+      if (trimmedName.length === 0) {
+        errors.push('Name cannot be empty');
+      }
+      if (trimmedName.length > 100) {
+        errors.push('Name must be 100 characters or less');
+      }
+    }
+
+    // Validate role
+    const validRoles: Array<'admin' | 'manager' | 'employee'> = ['admin', 'manager', 'employee'];
+    if (!role || !validRoles.includes(role)) {
+      errors.push('Role must be one of: admin, manager, employee');
+    }
+
+    if (errors.length > 0) {
+      throw new Error(`Validation failed: ${errors.join(', ')}`);
     }
 
     // Create the user
