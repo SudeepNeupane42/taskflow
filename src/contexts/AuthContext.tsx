@@ -7,6 +7,7 @@ interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<{ error: any }>;
   logout: () => Promise<void>;
   session: Session | null;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,21 +28,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
-        
+
         if (session?.user) {
           // Fetch user profile and role after session is set
-          setTimeout(() => {
-            fetchUserProfile(session.user.id);
-          }, 0);
+          fetchUserProfile(session.user.id);
         } else {
           setUser(null);
           setIsAuthenticated(false);
+          setIsLoading(false);
         }
       }
     );
@@ -51,6 +52,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setSession(session);
       if (session?.user) {
         fetchUserProfile(session.user.id);
+      } else {
+        setIsLoading(false);
       }
     });
 
@@ -75,28 +78,43 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
       if (roleError) throw roleError;
 
-      setUser({
+      const userData = {
         id: profile.id,
         name: profile.name,
         email: profile.email,
         role: roleData.role as UserRole,
         avatar: profile.avatar,
-      });
+      };
+
+      setUser(userData);
       setIsAuthenticated(true);
     } catch (error) {
       console.error('Error fetching user profile:', error);
       setUser(null);
       setIsAuthenticated(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    setIsLoading(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    
-    return { error };
+
+    if (error) {
+      setIsLoading(false);
+      return { error };
+    }
+
+    // Wait for profile to be fetched before returning
+    if (data.user) {
+      await fetchUserProfile(data.user.id);
+    }
+
+    return { error: null };
   };
 
   const logout = async () => {
@@ -107,7 +125,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, session, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, session, login, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

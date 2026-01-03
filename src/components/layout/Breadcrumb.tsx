@@ -16,7 +16,7 @@ interface BreadcrumbNavigationProps {
 
 const BreadcrumbNavigation = ({ userRole }: BreadcrumbNavigationProps) => {
   const location = useLocation();
-  
+
   const getPageTitle = (path: string): string => {
     const routes: Record<string, string> = {
       '/dashboard': 'Dashboard',
@@ -57,11 +57,11 @@ const BreadcrumbNavigation = ({ userRole }: BreadcrumbNavigationProps) => {
     }
 
     let currentPath = '';
-    
+
     for (let i = 0; i < pathSegments.length; i++) {
       currentPath += `/${pathSegments[i]}`;
       const isLast = i === pathSegments.length - 1;
-      
+
       // Skip certain segments that don't need breadcrumbs
       if (pathSegments[i] === 'new' || pathSegments[i] === 'edit') {
         continue;
@@ -99,7 +99,7 @@ const BreadcrumbNavigation = ({ userRole }: BreadcrumbNavigationProps) => {
   }
 
   return (
-    <Breadcrumb className="mb-6">
+    <Breadcrumb className="mb-0">
       <BreadcrumbList>
         {breadcrumbs.map((crumb, index) => (
           <div key={crumb.path} className="flex items-center">

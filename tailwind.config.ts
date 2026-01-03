@@ -81,7 +81,8 @@ export default {
 			},
 			boxShadow: {
 				'elegant': 'var(--shadow-elegant)',
-				'card': 'var(--shadow-card)'
+				'card': 'var(--shadow-card)',
+				'premium': 'var(--shadow-premium)',
 			},
 			transitionTimingFunction: {
 				'smooth': 'var(--transition-smooth)'

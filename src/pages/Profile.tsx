@@ -49,7 +49,7 @@ const Profile = () => {
 
   const loadUserTasks = async () => {
     if (!user) return;
-    
+
     try {
       setIsLoading(true);
       const tasks = await tasksService.getTasksByAssignee(user.id);
@@ -66,7 +66,7 @@ const Profile = () => {
 
   const handleSave = async () => {
     if (!user) return;
-    
+
     try {
       setIsSaving(true);
       await usersService.updateProfile(user.id, {
@@ -74,7 +74,7 @@ const Profile = () => {
         email: formData.email,
         avatar: avatarUrl,
       });
-      
+
       toast({
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
@@ -125,7 +125,7 @@ const Profile = () => {
       setIsSaving(true);
       const publicUrl = await usersService.uploadAvatar(user.id, file);
       setAvatarUrl(publicUrl);
-      
+
       toast({
         title: "Avatar uploaded",
         description: "Your profile picture has been updated.",
@@ -158,23 +158,18 @@ const Profile = () => {
   };
 
   if (isLoading) {
-    return (
-      <ProtectedRoute>
-        <LoadingSpinner />
-      </ProtectedRoute>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <ProtectedRoute>
-      <div className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">My Profile</h1>
           <p className="text-muted-foreground">Manage your account settings and preferences</p>
         </div>
-        <Button 
+        <Button
           onClick={() => isEditing ? handleSave() : setIsEditing(true)}
           className={isEditing ? "bg-gradient-primary hover:opacity-90" : ""}
           variant={isEditing ? "default" : "outline"}
@@ -216,9 +211,9 @@ const Profile = () => {
                     </AvatarFallback>
                   </Avatar>
                   {isEditing && (
-                    <Button 
-                      size="icon" 
-                      variant="outline" 
+                    <Button
+                      size="icon"
+                      variant="outline"
                       className="absolute -bottom-2 -right-2 rounded-full w-8 h-8"
                       onClick={handleAvatarClick}
                       disabled={isSaving}
@@ -321,7 +316,7 @@ const Profile = () => {
                 </div>
                 <Switch
                   checked={notifications.taskAssignments}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     setNotifications({ ...notifications, taskAssignments: checked })
                   }
                 />
@@ -334,7 +329,7 @@ const Profile = () => {
                 </div>
                 <Switch
                   checked={notifications.deadlineReminders}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     setNotifications({ ...notifications, deadlineReminders: checked })
                   }
                 />
@@ -347,7 +342,7 @@ const Profile = () => {
                 </div>
                 <Switch
                   checked={notifications.teamUpdates}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     setNotifications({ ...notifications, teamUpdates: checked })
                   }
                 />
@@ -360,7 +355,7 @@ const Profile = () => {
                 </div>
                 <Switch
                   checked={notifications.systemAlerts}
-                  onCheckedChange={(checked) => 
+                  onCheckedChange={(checked) =>
                     setNotifications({ ...notifications, systemAlerts: checked })
                   }
                 />
@@ -405,7 +400,7 @@ const Profile = () => {
                 <p className="text-2xl font-bold text-primary">{userTasks.length}</p>
                 <p className="text-sm text-muted-foreground">Total Tasks</p>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div>
                   <p className="text-lg font-bold text-success">{completedTasks}</p>
@@ -452,8 +447,7 @@ const Profile = () => {
           </Card>
         </div>
       </div>
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 

@@ -47,7 +47,7 @@ const Users = () => {
   };
 
   const filteredUsers = users.filter(user => {
-    const matchesSearch = 
+    const matchesSearch =
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
@@ -69,16 +69,11 @@ const Users = () => {
   const employeeCount = users.filter(u => u.role === 'employee').length;
 
   if (loading) {
-    return (
-      <ProtectedRoute allowedRoles={['admin']}>
-        <LoadingSpinner />
-      </ProtectedRoute>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <ProtectedRoute allowedRoles={['admin']}>
-      <div className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -179,7 +174,7 @@ const Users = () => {
       <div className="grid grid-cols-1 gap-4">
         {filteredUsers.map((user) => {
           const stats = userStats.get(user.id) || { totalTasks: 0, completedTasks: 0, completionRate: 0 };
-          
+
           return (
             <Card key={user.id} className="bg-gradient-card shadow-card border-0">
               <CardContent className="p-6">
@@ -190,7 +185,7 @@ const Users = () => {
                         {user.name.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    
+
                     <div className="flex-1 space-y-2">
                       <div className="flex items-start justify-between">
                         <div>
@@ -231,9 +226,9 @@ const Users = () => {
                         Edit
                       </Button>
                     </Link>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="w-full text-destructive hover:bg-destructive hover:text-destructive-foreground"
                       onClick={() => {
                         // TODO: Implement delete functionality
@@ -257,7 +252,7 @@ const Users = () => {
             <UsersIcon className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-lg font-semibold text-foreground mb-2">No users found</h3>
             <p className="text-muted-foreground mb-4">
-              {searchTerm || roleFilter !== 'all' 
+              {searchTerm || roleFilter !== 'all'
                 ? 'Try adjusting your filters or search terms'
                 : 'Get started by adding your first user'
               }
@@ -271,8 +266,7 @@ const Users = () => {
           </CardContent>
         </Card>
       )}
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import StatsCard from './StatsCard';
 import TaskCard from '../tasks/TaskCard';
 import { Task } from '@/types/task';
-import { CheckSquare, Clock, AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
+import { CheckSquare, Clock, AlertTriangle, Calendar, TrendingUp, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
 import { tasksService } from '@/services/tasks';
@@ -46,10 +46,10 @@ const EmployeeDashboard = () => {
         prev.map(task =>
           task.id === taskId
             ? {
-                ...task,
-                status,
-                completionPercentage: status === 'completed' ? 100 : task.completionPercentage
-              }
+              ...task,
+              status,
+              completionPercentage: status === 'completed' ? 100 : task.completionPercentage
+            }
             : task
         )
       );
@@ -60,10 +60,10 @@ const EmployeeDashboard = () => {
 
   const completedTasks = myTasks.filter(task => task.status === 'completed').length;
   const inProgressTasks = myTasks.filter(task => task.status === 'in_progress').length;
-  const overdueTasks = myTasks.filter(task => 
+  const overdueTasks = myTasks.filter(task =>
     new Date(task.deadline) < new Date() && task.status !== 'completed'
   ).length;
-  
+
   const totalProgress = myTasks.reduce((acc, task) => acc + task.completionPercentage, 0);
   const averageProgress = myTasks.length ? Math.round(totalProgress / myTasks.length) : 0;
 
@@ -77,105 +77,92 @@ const EmployeeDashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">
-          Welcome back, {user?.name}!
-        </h1>
-        <p className="text-muted-foreground">Here's your task overview and progress</p>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard
-          title="My Tasks"
-          value={myTasks.length}
-          icon={<CheckSquare className="w-6 h-6" />}
-        />
-        <StatsCard
-          title="Completed"
-          value={completedTasks}
-          icon={<CheckSquare className="w-6 h-6" />}
-          trend={{ value: 15, isPositive: true }}
-        />
-        <StatsCard
-          title="In Progress"
-          value={inProgressTasks}
-          icon={<Clock className="w-6 h-6" />}
-        />
-        <StatsCard
-          title="Overdue"
-          value={overdueTasks}
-          icon={<AlertTriangle className="w-6 h-6" />}
-          className={overdueTasks > 0 ? "border-l-4 border-l-destructive" : ""}
-        />
-      </div>
-
-      {/* Progress Overview */}
-      <Card className="bg-gradient-card shadow-card border-0">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <TrendingUp className="w-5 h-5 mr-2 text-primary" />
-            Overall Progress
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Average completion</span>
-              <span className="font-medium">{averageProgress}%</span>
-            </div>
-            <Progress value={averageProgress} className="h-3" />
-            <div className="grid grid-cols-3 gap-4 text-center text-sm">
-              <div>
-                <p className="text-2xl font-bold text-success">{completedTasks}</p>
-                <p className="text-muted-foreground">Completed</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-primary">{inProgressTasks}</p>
-                <p className="text-muted-foreground">In Progress</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-muted-foreground">
-                  {myTasks.length - completedTasks - inProgressTasks}
-                </p>
-                <p className="text-muted-foreground">To Do</p>
-              </div>
-            </div>
+    <div className="space-y-8 pb-20">
+      {/* Refined Header */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-border/50 pb-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Welcome, <span className="text-primary">{user?.name}</span>
+          </h1>
+          <p className="text-muted-foreground text-sm">Track your progress and individual work streams.</p>
+        </div>
+        <div className="flex items-center gap-3 px-4 py-2 bg-secondary/30 rounded-2xl border border-border/50">
+          <div className="text-right">
+            <p className="text-[10px] uppercase font-bold text-muted-foreground/60 leading-none">Global Flow</p>
+            <p className="text-lg font-bold text-primary">{averageProgress}%</p>
           </div>
-        </CardContent>
-      </Card>
+          <TrendingUp className="w-5 h-5 text-primary/60" />
+        </div>
+      </div>
 
-      {/* Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Task List */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-foreground">My Tasks</h2>
-            <Button variant="outline" size="sm" asChild>
-              <NavLink to="/my-tasks">View All</NavLink>
+      {/* Core Stats Card Section */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatsCard
+          title="Assigned Initiatives"
+          value={myTasks.length}
+          icon={<CheckSquare className="w-6 h-6 text-primary" />}
+          className="premium-card"
+        />
+        <StatsCard
+          title="Victory Achievements"
+          value={completedTasks}
+          icon={<CheckSquare className="w-6 h-6 text-success" />}
+          trend={{ value: 15, isPositive: true }}
+          className="premium-card"
+        />
+        <StatsCard
+          title="Current Flow"
+          value={inProgressTasks}
+          icon={<Clock className="w-6 h-6 text-warning" />}
+          className="premium-card"
+        />
+        <StatsCard
+          title="Pending Attention"
+          value={overdueTasks}
+          icon={<AlertTriangle className="w-6 h-6 text-destructive" />}
+          className={`premium-card ${overdueTasks > 0 ? "ring-2 ring-destructive/20 bg-destructive/5" : ""}`}
+        />
+      </div>
+
+      {/* Main Grid Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Task Ecosystem - Large Space */}
+        <div className="lg:col-span-8 space-y-6">
+          <div className="flex items-center justify-between mb-2">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground">Task Ecosystem</h2>
+              <p className="text-sm text-muted-foreground">Manage your prioritized work stream</p>
+            </div>
+            <Button variant="outline" size="sm" className="rounded-full px-5 border-primary/20 hover:bg-primary/5 group" asChild>
+              <NavLink to="/my-tasks" className="flex items-center gap-2">
+                <span>Full Catalog</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </NavLink>
             </Button>
           </div>
-          
-          <div className="space-y-4">
+
+          <div className="grid grid-cols-1 gap-4">
             {myTasks.length > 0 ? (
-              myTasks.slice(0, 5).map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  showAssignee={false}
-                  onUpdateStatus={handleUpdateStatus}
-                  onViewDetails={(taskId) => window.location.href = `/tasks/${taskId}`}
-                />
+              myTasks.slice(0, 4).map((task) => (
+                <div key={task.id} className="relative group overflow-hidden">
+                  <div className="absolute inset-y-0 left-0 w-1.5 bg-primary/0 group-hover:bg-primary transition-all duration-300 rounded-full" />
+                  <TaskCard
+                    task={task}
+                    showAssignee={false}
+                    onUpdateStatus={handleUpdateStatus}
+                    onViewDetails={(taskId) => window.location.href = `/tasks/${taskId}`}
+                  />
+                </div>
               ))
             ) : (
-              <Card className="bg-gradient-card shadow-card border-0">
-                <CardContent className="p-12 text-center">
-                  <CheckSquare className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">No tasks assigned</h3>
-                  <p className="text-muted-foreground">
-                    You don't have any tasks assigned yet
+              <Card className="glass-card">
+                <CardContent className="p-20 text-center space-y-4">
+                  <div className="w-20 h-20 bg-secondary/30 rounded-full flex items-center justify-center mx-auto">
+                    <CheckSquare className="w-10 h-10 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-xl font-bold text-foreground">Clear Workspace</h3>
+                  <p className="text-muted-foreground max-w-xs mx-auto">
+                    Excellent! You've navigated through all your assigned tasks. Take a moment to sync.
                   </p>
                 </CardContent>
               </Card>
@@ -183,17 +170,17 @@ const EmployeeDashboard = () => {
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Upcoming Deadlines */}
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold flex items-center">
-                <Calendar className="w-5 h-5 mr-2 text-primary" />
-                Upcoming Deadlines
+        {/* Intelligence Sidebar */}
+        <div className="lg:col-span-4 space-y-8">
+          {/* Deadline Watch */}
+          <Card className="glass-card shadow-elegant">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-bold flex items-center">
+                <Calendar className="w-5 h-5 mr-3 text-primary" />
+                Time Sprints
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {upcomingDeadlines.length > 0 ? (
                 upcomingDeadlines.map((task) => {
                   const daysLeft = Math.ceil(
@@ -203,57 +190,56 @@ const EmployeeDashboard = () => {
                   const isUrgent = daysLeft <= 2 && !isOverdue;
 
                   return (
-                    <div key={task.id} className="p-3 rounded-lg bg-background border">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-medium text-foreground text-sm line-clamp-2">
+                    <div key={task.id} className="p-4 rounded-[1.5rem] bg-secondary/30 border border-border/10 hover:bg-secondary/50 transition-colors">
+                      <div className="flex justify-between items-start mb-3 gap-2">
+                        <h4 className="font-bold text-sm leading-tight text-foreground/90 line-clamp-2">
                           {task.title}
                         </h4>
-                        <Badge 
-                          variant="secondary"
+                        <Badge
                           className={
-                            isOverdue ? 'bg-destructive text-destructive-foreground' :
-                            isUrgent ? 'bg-warning text-warning-foreground' :
-                            'bg-muted text-muted-foreground'
+                            isOverdue ? 'bg-destructive/10 text-destructive border-destructive/20' :
+                              isUrgent ? 'bg-warning/10 text-warning border-warning/20' :
+                                'bg-muted/50 text-muted-foreground border-transparent'
                           }
                         >
-                          {isOverdue ? 'Overdue' : `${daysLeft}d left`}
+                          {isOverdue ? 'Overdue' : `${daysLeft}d`}
                         </Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Due {format(task.deadline, 'MMM dd, yyyy')}
-                      </p>
-                      <div className="mt-2">
-                        <Progress value={task.completionPercentage} className="h-1" />
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
+                          <span>{task.completionPercentage}% Flow</span>
+                          <span>{format(task.deadline, 'MMM dd')}</span>
+                        </div>
+                        <Progress value={task.completionPercentage} className="h-1.5 bg-secondary" />
                       </div>
                     </div>
                   );
                 })
               ) : (
-                <p className="text-center text-muted-foreground py-4">
-                  No upcoming deadlines
-                </p>
+                <p className="text-center text-muted-foreground py-10 italic">No immediate deadlines.</p>
               )}
             </CardContent>
           </Card>
 
-          {/* Quick Actions */}
-          <Card className="bg-gradient-card shadow-card border-0">
+          {/* Strategic Actions */}
+          <Card className="glass-card">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold">Quick Actions</CardTitle>
+              <CardTitle className="text-lg font-bold">Strategic Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
-                <Clock className="w-4 h-4 mr-2" />
-                Log Time
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <CheckSquare className="w-4 h-4 mr-2" />
-                Update Progress
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Calendar className="w-4 h-4 mr-2" />
-                Request Time Off
-              </Button>
+              {[
+                { label: 'Optimize Flow', icon: Clock, desc: 'Log your activity' },
+                { label: 'Sync Progress', icon: CheckSquare, desc: 'Update latest status' },
+                { label: 'Schedule Break', icon: Calendar, desc: 'Request time off' }
+              ].map(action => (
+                <Button key={action.label} variant="outline" className="w-full h-auto p-4 flex flex-col items-start gap-1 rounded-2xl border-primary/5 hover:border-primary/20 hover:bg-primary/5 transition-all text-left">
+                  <div className="flex items-center gap-2">
+                    <action.icon className="w-4 h-4 text-primary" />
+                    <span className="font-bold text-sm">{action.label}</span>
+                  </div>
+                  <span className="text-[10px] text-muted-foreground ml-6 leading-none opacity-60">{action.desc}</span>
+                </Button>
+              ))}
             </CardContent>
           </Card>
         </div>

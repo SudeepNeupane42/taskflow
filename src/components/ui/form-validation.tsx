@@ -70,6 +70,13 @@ export const validateMinLength = (value: string, minLength: number, fieldName: s
 
 export const validateDate = (date: Date | null, fieldName: string): string | undefined => {
   if (!date) return `${fieldName} is required`;
-  if (date < new Date()) return `${fieldName} cannot be in the past`;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const compareDate = new Date(date);
+  compareDate.setHours(0, 0, 0, 0);
+
+  if (compareDate < today) return `${fieldName} cannot be in the past`;
   return undefined;
 };

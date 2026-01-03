@@ -1,68 +1,93 @@
 import { supabase } from '@/integrations/supabase/client';
 import { User, UserRole } from '@/types/auth';
+import { DbProfileWithRole } from '@/types/database';
+import { DatabaseError, NotFoundError, handleSupabaseError } from './errors';
+import { USER_WITH_ROLE_QUERY } from './constants';
 
+/**
+ * User service for managing user profiles and roles
+ */
 export const usersService = {
+  /**
+   * Fetch all users with their roles
+   * Uses a single JOIN query for optimal performance
+   */
   async getAllUsers(): Promise<User[]> {
-    const { data: profiles, error: profilesError } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
-      .select('*');
+      .select(USER_WITH_ROLE_QUERY);
 
-    if (profilesError) throw profilesError;
+    if (error) {
+      handleSupabaseError(error, { operation: 'getAllUsers' });
+    }
 
-    const { data: roles, error: rolesError } = await supabase
-      .from('user_roles')
-      .select('*');
+    if (!data) {
+      return [];
+    }
 
-    if (rolesError) throw rolesError;
-
-    return profiles.map(profile => {
-      const userRole = roles.find(r => r.user_id === profile.id);
-      return {
-        id: profile.id,
-        name: profile.name,
-        email: profile.email,
-        role: (userRole?.role || 'employee') as UserRole,
-        avatar: profile.avatar || undefined,
-      };
-    });
-  },
-
-  async getUserById(userId: string): Promise<User | null> {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
-
-    if (profileError) return null;
-
-    const { data: roleData, error: roleError } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId)
-      .single();
-
-    if (roleError) return null;
-
-    return {
+    return data.map(profile => ({
       id: profile.id,
       name: profile.name,
       email: profile.email,
-      role: roleData.role as UserRole,
+      role: (profile.user_roles?.[0]?.role || 'employee') as UserRole,
       avatar: profile.avatar || undefined,
+    }));
+  },
+
+  /**
+   * Fetch a single user by ID with their role
+   * @param userId - The user's unique identifier
+   * @returns User object or null if not found
+   */
+  async getUserById(userId: string): Promise<User | null> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(USER_WITH_ROLE_QUERY)
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      // Return null for not found, throw for other errors
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      handleSupabaseError(error, { operation: 'getUserById', userId });
+    }
+
+    if (!data) {
+      return null;
+    }
+
+    return {
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      role: (data.user_roles?.[0]?.role || 'employee') as UserRole,
+      avatar: data.avatar || undefined,
     };
   },
 
-  async getUserStats(userId: string) {
+  /**
+   * Get statistics for a specific user
+   * @param userId - The user's unique identifier
+   * @returns Object containing task statistics
+   */
+  async getUserStats(userId: string): Promise<{
+    totalTasks: number;
+    completedTasks: number;
+    completionRate: number;
+  }> {
     const { data: tasks, error } = await supabase
       .from('tasks')
       .select('status')
       .eq('assignee_id', userId);
 
-    if (error) throw error;
+    if (error) {
+      handleSupabaseError(error, { operation: 'getUserStats', userId });
+    }
 
-    const totalTasks = tasks.length;
-    const completedTasks = tasks.filter(t => t.status === 'completed').length;
+    const totalTasks = tasks?.length || 0;
+    const completedTasks = tasks?.filter(t => t.status === 'completed').length || 0;
     const completionRate = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
     return {
@@ -72,7 +97,16 @@ export const usersService = {
     };
   },
 
-  async updateProfile(userId: string, updates: { name?: string; email?: string; avatar?: string }) {
+  /**
+   * Update user profile information
+   * @param userId - The user's unique identifier
+   * @param updates - Profile fields to update
+   * @returns Updated profile data
+   */
+  async updateProfile(
+    userId: string,
+    updates: { name?: string; email?: string; avatar?: string }
+  ): Promise<DbProfileWithRole> {
     const { data, error } = await supabase
       .from('profiles')
       .update(updates)
@@ -80,10 +114,23 @@ export const usersService = {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      handleSupabaseError(error, { operation: 'updateProfile', userId, updates });
+    }
+
+    if (!data) {
+      throw new NotFoundError('User profile', { userId });
+    }
+
     return data;
   },
 
+  /**
+   * Upload user avatar to storage
+   * @param userId - The user's unique identifier
+   * @param file - Avatar image file
+   * @returns Public URL of the uploaded avatar
+   */
   async uploadAvatar(userId: string, file: File): Promise<string> {
     const fileExt = file.name.split('.').pop();
     const fileName = `${userId}/${Date.now()}.${fileExt}`;
@@ -95,7 +142,9 @@ export const usersService = {
         upsert: true
       });
 
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      handleSupabaseError(uploadError, { operation: 'uploadAvatar', userId, fileName });
+    }
 
     const { data } = supabase.storage
       .from('avatars')

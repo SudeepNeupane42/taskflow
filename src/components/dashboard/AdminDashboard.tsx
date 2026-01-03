@@ -83,20 +83,20 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-8 pb-20">
+      {/* Refined Header */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-muted-foreground">System overview and management</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Admin Overview</h1>
+          <p className="text-muted-foreground text-sm">System metrics and organizational management.</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
+        <div className="flex gap-3">
+          <Button variant="outline" size="sm" className="rounded-xl" asChild>
             <NavLink to="/settings">
               Settings
             </NavLink>
           </Button>
-          <Button className="bg-gradient-primary hover:opacity-90" asChild>
+          <Button size="sm" className="rounded-xl shadow-sm" asChild>
             <NavLink to="/users/new">
               <Users className="w-4 h-4 mr-2" />
               Add User
@@ -105,96 +105,97 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Stats Section */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatsCard
-          title="Total Users"
+          title="Global Reach"
           value={totalUsers}
-          icon={<Users className="w-6 h-6" />}
+          icon={<Users className="w-6 h-6 text-primary" />}
           trend={{ value: 8, isPositive: true }}
+          className="premium-card"
         />
         <StatsCard
-          title="Active Users"
+          title="Active Energy"
           value={activeUsers}
-          icon={<Activity className="w-6 h-6" />}
+          icon={<Activity className="w-6 h-6 text-success" />}
           trend={{ value: 12, isPositive: true }}
+          className="premium-card"
         />
         <StatsCard
-          title="Total Tasks"
+          title="Total Initiatives"
           value={stats.total}
-          icon={<CheckSquare className="w-6 h-6" />}
+          icon={<CheckSquare className="w-6 h-6 text-warning" />}
+          className="premium-card"
         />
         <StatsCard
-          title="System Health"
+          title="System Integrity"
           value="99.9%"
-          icon={<Shield className="w-6 h-6" />}
+          icon={<Shield className="w-6 h-6 text-primary" />}
           trend={{ value: 0.1, isPositive: true }}
+          className="premium-card"
         />
       </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* System Overview */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Task Overview Chart */}
-          <TaskStatusChart 
-            data={{
-              completed: stats.completed,
-              inProgress: stats.inProgress,
-              todo: stats.todo,
-            }}
-            type="bar"
-          />
+      {/* Bento Grid Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 auto-rows-[minmax(300px,auto)]">
+        {/* Task Analytics - Large Bento Unit */}
+        <div className="lg:col-span-8 lg:row-span-2">
+          <Card className="h-full glass-card overflow-hidden group">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-xl font-bold">In-depth Task Analytics</CardTitle>
+              <Activity className="w-5 h-5 text-primary opacity-50 group-hover:opacity-100 transition-opacity" />
+            </CardHeader>
+            <CardContent className="h-[400px]">
+              <TaskStatusChart
+                data={{
+                  completed: stats.completed,
+                  inProgress: stats.inProgress,
+                  todo: stats.todo,
+                }}
+                type="bar"
+              />
+            </CardContent>
+          </Card>
+        </div>
 
-          {/* User Management Overview */}
-          <Card className="bg-gradient-card shadow-card border-0">
+        {/* User Distribution - Tall Bento Unit */}
+        <div className="lg:col-span-4 lg:row-span-2">
+          <Card className="h-full glass-card flex flex-col">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg font-semibold">User Management</CardTitle>
-              <Button variant="outline" size="sm" asChild>
-                <NavLink to="/users">View All</NavLink>
+              <CardTitle className="text-xl font-bold">User Landscape</CardTitle>
+              <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0" asChild>
+                <NavLink to="/users"><ArrowRight className="w-4 h-4" /></NavLink>
               </Button>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="text-center p-4 bg-background rounded-lg">
-                  <p className="text-2xl font-bold text-primary">{managers}</p>
-                  <p className="text-sm text-muted-foreground">Managers</p>
-                </div>
-                <div className="text-center p-4 bg-background rounded-lg">
-                  <p className="text-2xl font-bold text-success">{employees}</p>
-                  <p className="text-sm text-muted-foreground">Employees</p>
-                </div>
-                <div className="text-center p-4 bg-background rounded-lg">
-                  <p className="text-2xl font-bold text-warning">{users.filter(u => u.role === 'admin').length}</p>
-                  <p className="text-sm text-muted-foreground">Admins</p>
-                </div>
+            <CardContent className="flex-1 flex flex-col">
+              <div className="grid grid-cols-3 gap-2 mb-8">
+                {[
+                  { label: 'Managers', val: managers, color: 'primary' },
+                  { label: 'Employees', val: employees, color: 'success' },
+                  { label: 'Admins', val: users.filter(u => u.role === 'admin').length, color: 'warning' }
+                ].map(item => (
+                  <div key={item.label} className="text-center p-3 rounded-2xl bg-secondary/50 border border-border/50">
+                    <p className={`text-xl font-bold text-${item.color === 'primary' ? 'primary' : item.color}`}>{item.val}</p>
+                    <p className="text-[10px] uppercase font-bold text-muted-foreground/60">{item.label}</p>
+                  </div>
+                ))}
               </div>
 
-              <div className="space-y-3">
-                <h4 className="font-medium text-foreground">Recent Users</h4>
-                {users.slice(0, 4).map((user) => (
-                  <div key={user.id} className="flex items-center justify-between p-3 bg-background rounded-lg">
+              <div className="space-y-4 flex-1">
+                <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest pl-1">Recent Onboarding</p>
+                {users.slice(0, 5).map((user) => (
+                  <div key={user.id} className="group flex items-center justify-between p-3 rounded-2xl hover:bg-secondary/50 transition-colors border border-transparent hover:border-border/50">
                     <div className="flex items-center space-x-3">
-                      <Avatar className="w-8 h-8">
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm">
+                      <Avatar className="w-10 h-10 border-2 border-background shadow-sm">
+                        <AvatarFallback className="bg-primary/10 text-primary font-bold">
                           {user.name.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
-                        <p className="font-medium text-foreground">{user.name}</p>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                      <div className="overflow-hidden">
+                        <p className="font-semibold text-sm truncate">{user.name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                       </div>
                     </div>
-                    <Badge 
-                      variant="secondary"
-                      className={
-                        user.role === 'admin' ? 'bg-destructive text-destructive-foreground' :
-                        user.role === 'manager' ? 'bg-primary text-primary-foreground' :
-                        'bg-success text-success-foreground'
-                      }
-                    >
-                      {user.role}
-                    </Badge>
                   </div>
                 ))}
               </div>
@@ -202,59 +203,71 @@ const AdminDashboard = () => {
           </Card>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Top Performers */}
-          <Card className="bg-gradient-card shadow-card border-0">
+        {/* Top Performers Grid Unit */}
+        <div className="lg:col-span-6">
+          <Card className="glass-card">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold">Top Performers</CardTitle>
+              <CardTitle className="text-xl font-bold">Top Performance units</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {topPerformers.length > 0 ? (
-                topPerformers.map((performer, index) => (
-                  <div key={performer.id} className="flex items-center space-x-3 p-3 bg-background rounded-lg">
-                    <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-semibold">
-                      {index + 1}
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {topPerformers.length > 0 ? (
+                  topPerformers.map((performer, index) => (
+                    <div key={performer.id} className="relative overflow-hidden p-4 rounded-2xl bg-secondary/30 border border-border/50 group">
+                      <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <Activity className="w-12 h-12" />
+                      </div>
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-primary font-bold">
+                          {index + 1}
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">{performer.name}</p>
+                          <p className="text-xs text-muted-foreground">{performer.completedTasks} units completed</p>
+                        </div>
+                      </div>
+                      <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-primary h-full transition-all duration-1000"
+                          style={{ width: `${performer.completionRate}%` }}
+                        />
+                      </div>
+                      <p className="text-[10px] font-bold text-right mt-1 text-primary">{performer.completionRate}% Efficiency</p>
                     </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-foreground text-sm">{performer.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {performer.completedTasks} tasks completed
-                      </p>
-                    </div>
-                    <Badge variant="secondary" className="bg-success text-success-foreground">
-                      {performer.completionRate}%
-                    </Badge>
-                  </div>
-                ))
-              ) : (
-                <p className="text-center text-muted-foreground py-4">No data available</p>
-              )}
+                  ))
+                ) : (
+                  <div className="col-span-2 text-center py-10 text-muted-foreground">Pulse check in progress...</div>
+                )}
+              </div>
             </CardContent>
           </Card>
+        </div>
 
-          {/* System Activity */}
-          <Card className="bg-gradient-card shadow-card border-0">
+        {/* Activity Stream Section */}
+        <div className="lg:col-span-6">
+          <Card className="glass-card h-full">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold">Recent Activity</CardTitle>
+              <CardTitle className="text-xl font-bold">Live System Stream</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {activities.length > 0 ? (
                 activities.map((activity) => (
-                  <div key={activity.id} className="flex items-start space-x-3 p-3 bg-background rounded-lg">
-                    <div className={`w-2 h-2 rounded-full mt-2 ${
-                      activity.entity_type === 'user' ? 'bg-primary' :
+                  <div key={activity.id} className="flex items-center gap-4 p-3 rounded-2xl bg-secondary/20 border border-border/50">
+                    <div className={`w-3 h-3 rounded-full shadow-[0_0_10px_rgba(0,0,0,0.1)] ${activity.entity_type === 'user' ? 'bg-primary animate-pulse' :
                       activity.entity_type === 'task' ? 'bg-success' :
-                      'bg-muted'
-                    }`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground">{activity.action}</p>
+                        'bg-muted'
+                      }`} />
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold">{activity.action}</p>
                       <p className="text-xs text-muted-foreground">{activity.userName}</p>
+                    </div>
+                    <div className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tighter">
+                      {activity.entity_type}
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-center text-muted-foreground py-4">No recent activity</p>
+                <p className="text-center text-muted-foreground py-10 italic">Quiet at the moment...</p>
               )}
             </CardContent>
           </Card>

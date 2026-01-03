@@ -1,4 +1,7 @@
-project_id = "mxkvxdpavzuvgmiawjxr"
+project_id = "tvgtrglynerprifomtzy"
 
 [functions.create-notification]
+verify_jwt = true
+
+[functions.create-user]
 verify_jwt = true

@@ -21,7 +21,7 @@ const MyTasks = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   useEffect(() => {
     if (user) {
       loadMyTasks();
@@ -30,7 +30,7 @@ const MyTasks = () => {
 
   const loadMyTasks = async () => {
     if (!user) return;
-    
+
     try {
       setIsLoading(true);
       const data = await tasksService.getTasksByAssignee(user.id);
@@ -90,11 +90,7 @@ const MyTasks = () => {
   };
 
   if (!user || isLoading) {
-    return (
-      <ProtectedRoute>
-        <LoadingSpinner />
-      </ProtectedRoute>
-    );
+    return <LoadingSpinner />;
   }
 
   const stats = {
@@ -105,8 +101,7 @@ const MyTasks = () => {
   };
 
   return (
-    <ProtectedRoute>
-      <div className="space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-foreground">My Tasks</h1>
         <p className="text-muted-foreground">Manage your assigned tasks and track progress</p>
@@ -252,12 +247,12 @@ const MyTasks = () => {
                         View
                       </Button>
                     </Link>
-                    
+
                     {task.status !== 'completed' && (
                       <>
                         {task.status === 'todo' && (
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             className="w-full"
                             onClick={() => handleStatusUpdate(task.id, 'in_progress')}
                           >
@@ -265,8 +260,8 @@ const MyTasks = () => {
                           </Button>
                         )}
                         {task.status === 'in_progress' && (
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             className="w-full bg-success hover:bg-success/90"
                             onClick={() => handleStatusUpdate(task.id, 'completed')}
                           >
@@ -289,7 +284,7 @@ const MyTasks = () => {
             <CheckSquare className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-lg font-semibold text-foreground mb-2">No tasks found</h3>
             <p className="text-muted-foreground">
-              {searchTerm || statusFilter !== 'all' 
+              {searchTerm || statusFilter !== 'all'
                 ? 'Try adjusting your filters or search terms'
                 : 'You have no assigned tasks at the moment'
               }
@@ -297,8 +292,7 @@ const MyTasks = () => {
           </CardContent>
         </Card>
       )}
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 

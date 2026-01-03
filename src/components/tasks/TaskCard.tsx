@@ -35,7 +35,7 @@ const TaskCard = ({ task, showAssignee = true, onUpdateStatus, onViewDetails }: 
   const daysUntilDeadline = Math.ceil((new Date(task.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
   return (
-    <Card className="bg-gradient-card shadow-card border-0 hover:shadow-elegant transition-all">
+    <Card className="premium-card border border-border/50 transition-all">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -52,7 +52,7 @@ const TaskCard = ({ task, showAssignee = true, onUpdateStatus, onViewDetails }: 
           </div>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-4">
         {/* Progress */}
         <div>
@@ -75,14 +75,14 @@ const TaskCard = ({ task, showAssignee = true, onUpdateStatus, onViewDetails }: 
                 {isOverdue ? 'Overdue' : `${daysUntilDeadline}d left`}
               </span>
             </div>
-            
+
             {task.comments.length > 0 && (
               <div className="flex items-center space-x-1 text-muted-foreground">
                 <MessageSquare className="w-4 h-4" />
                 <span>{task.comments.length}</span>
               </div>
             )}
-            
+
             {task.subtasks.length > 0 && (
               <div className="flex items-center space-x-1 text-muted-foreground">
                 <CheckSquare2 className="w-4 h-4" />
@@ -125,7 +125,7 @@ const TaskCard = ({ task, showAssignee = true, onUpdateStatus, onViewDetails }: 
               )}
             </Button>
           )}
-          
+
           {onViewDetails && (
             <Button
               size="sm"

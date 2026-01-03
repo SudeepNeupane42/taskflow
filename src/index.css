@@ -8,7 +8,7 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 248 50% 99%;
+    --background: 248 60% 99%;
     --foreground: 224 71% 4%;
 
     --card: 0 0% 100%;
@@ -45,58 +45,53 @@ All colors MUST be HSL.
     --input: 220 13% 91%;
     --ring: 262 83% 58%;
 
-    /* Professional gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    /* Premium Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(262 83% 48%));
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(220 14% 99%));
+    --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
     --gradient-hero: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(240 100% 70%) 100%);
-    
-    /* Shadows */
-    --shadow-elegant: 0 10px 25px -5px hsl(262 83% 58% / 0.1), 0 8px 10px -6px hsl(262 83% 58% / 0.1);
-    --shadow-card: 0 4px 6px -1px hsl(220 13% 91% / 0.1), 0 2px 4px -2px hsl(220 13% 91% / 0.1);
-    
-    /* Transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --radius: 0.5rem;
+    /* Premium Shadows */
+    --shadow-premium: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 8px 12px -6px rgba(0, 0, 0, 0.02);
+    --shadow-elegant: 0 20px 40px -12px rgba(99, 102, 241, 0.12);
+    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.01);
 
-    --sidebar-background: 0 0% 98%;
+    /* Smooth Transitions */
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
+    --sidebar-primary: 262 83% 58%;
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 262 83% 58%;
   }
 
   .dark {
-    --background: 240 10% 8%;
+    --background: 240 10% 4%;
     --foreground: 240 5% 96%;
 
-    --card: 240 10% 11%;
+    --card: 240 10% 7%;
     --card-foreground: 240 5% 96%;
 
-    --popover: 240 10% 11%;
+    --popover: 240 10% 7%;
     --popover-foreground: 240 5% 96%;
 
     --primary: 262 83% 58%;
     --primary-foreground: 210 20% 98%;
     --primary-glow: 262 73% 68%;
 
-    --secondary: 240 10% 16%;
+    --secondary: 240 10% 12%;
     --secondary-foreground: 240 5% 90%;
 
-    --muted: 240 10% 16%;
+    --muted: 240 10% 12%;
     --muted-foreground: 240 5% 64%;
 
-    --accent: 240 10% 20%;
+    --accent: 240 10% 15%;
     --accent-foreground: 240 5% 96%;
 
     --destructive: 0 84% 60%;
@@ -104,33 +99,21 @@ All colors MUST be HSL.
 
     --success: 142 76% 36%;
     --success-foreground: 355 100% 97%;
-    --success-light: 142 71% 45%;
 
     --warning: 38 92% 50%;
     --warning-foreground: 48 96% 89%;
-    --warning-light: 38 82% 60%;
 
-    --border: 240 10% 20%;
-    --input: 240 10% 20%;
+    --border: 240 10% 15%;
+    --input: 240 10% 15%;
     --ring: 262 83% 58%;
 
-    /* Professional gradients for dark mode */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --gradient-card: linear-gradient(145deg, hsl(240 10% 11%), hsl(240 10% 14%));
-    --gradient-hero: linear-gradient(135deg, hsl(262 83% 58%) 0%, hsl(240 100% 70%) 100%);
-    
-    /* Shadows for dark mode */
-    --shadow-elegant: 0 10px 25px -5px hsl(0 0% 0% / 0.3), 0 8px 10px -6px hsl(0 0% 0% / 0.3);
-    --shadow-card: 0 4px 6px -1px hsl(0 0% 0% / 0.3), 0 2px 4px -2px hsl(0 0% 0% / 0.3);
+    --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+    --shadow-premium: 0 20px 40px -12px rgba(0, 0, 0, 0.5);
+    --shadow-elegant: 0 20px 40px -12px rgba(0, 0, 0, 0.4);
 
-    --sidebar-background: 240 10% 10%;
+    --sidebar-background: 240 10% 6%;
     --sidebar-foreground: 240 5% 90%;
-    --sidebar-primary: 262 83% 58%;
-    --sidebar-primary-foreground: 210 20% 98%;
-    --sidebar-accent: 240 10% 16%;
-    --sidebar-accent-foreground: 240 5% 90%;
-    --sidebar-border: 240 10% 18%;
-    --sidebar-ring: 262 83% 58%;
+    --sidebar-border: 240 10% 12%;
   }
 }
 
@@ -140,6 +123,25 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-primary/20;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .glass-morphism {
+    @apply bg-white/40 dark:bg-black/40 backdrop-blur-xl border border-white/20 dark:border-white/10;
+  }
+
+  .glass-card {
+    @apply bg-white/80 dark:bg-card/80 backdrop-blur-md border border-white/40 dark:border-white/5 shadow-premium;
+  }
+
+  .premium-card {
+    @apply bg-card border border-border/50 shadow-premium hover:shadow-card transition-all duration-300;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.2);
   }
 }

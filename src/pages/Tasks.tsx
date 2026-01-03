@@ -32,11 +32,11 @@ const Tasks = () => {
       setIsLoading(true);
       const data = await tasksService.getAllTasks();
       setTasks(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading tasks:', error);
       toast({
         title: 'Error',
-        description: 'Failed to load tasks',
+        description: error.message || 'Failed to load tasks',
         variant: 'destructive',
       });
     } finally {
@@ -46,7 +46,7 @@ const Tasks = () => {
 
   const filteredTasks = tasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         task.description.toLowerCase().includes(searchTerm.toLowerCase());
+      task.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -71,184 +71,195 @@ const Tasks = () => {
   };
 
   if (isLoading) {
-    return (
-      <ProtectedRoute allowedRoles={['admin', 'manager']}>
-        <LoadingSpinner />
-      </ProtectedRoute>
-    );
+    return <LoadingSpinner />;
   }
 
   return (
-    <ProtectedRoute allowedRoles={['admin', 'manager']}>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">
-              {user?.role === 'admin' ? 'All Tasks' : 'Manage Tasks'}
-            </h1>
-            <p className="text-muted-foreground">
-              {user?.role === 'admin' ? 'System-wide task overview' : 'Create, edit, and track team tasks'}
-            </p>
-          </div>
-          {(user?.role === 'manager' || user?.role === 'admin') && (
-            <Link to="/tasks/new">
-              <Button className="bg-gradient-primary hover:opacity-90">
-                <Plus className="w-4 h-4 mr-2" />
-                Create Task
-              </Button>
-            </Link>
-          )}
+    <div className="space-y-10 pb-20 max-w-[1400px] mx-auto">
+      {/* Refined Header */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-border/50 pb-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Initiative Registry</h1>
+          <p className="text-muted-foreground text-sm">Strategic overview and tracking of organizational tasks.</p>
         </div>
+        {(user?.role === 'manager' || user?.role === 'admin') && (
+          <Button size="sm" className="rounded-xl shadow-sm" asChild>
+            <Link to="/tasks/new">
+              <Plus className="w-4 h-4 mr-2" />
+              New Initiative
+            </Link>
+          </Button>
+        )}
+      </div>
 
-      {/* Filters */}
-      <Card className="bg-gradient-card shadow-card border-0">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold flex items-center">
-            <Filter className="w-5 h-5 mr-2 text-primary" />
-            Filters & Search
+      {/* Advanced Filters */}
+      <Card className="glass-card overflow-visible border-none">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-sm font-bold flex items-center gap-3 text-muted-foreground uppercase tracking-widest pl-1">
+            <Filter className="w-4 h-4 text-primary" />
+            Dynamic Refinement
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <div className="flex flex-col lg:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
               <Input
-                placeholder="Search tasks..."
+                placeholder="Search by title or description..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-12 h-12 bg-secondary/30 border-none rounded-2xl focus-visible:ring-primary/30"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="todo">To Do</SelectItem>
-                <SelectItem value="in_progress">In Progress</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by priority" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Priority</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm">
-                Export
-              </Button>
-              <Button variant="outline" size="sm">
-                Bulk Actions
-              </Button>
+            <div className="flex flex-wrap gap-4 lg:flex-nowrap">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[180px] h-12 bg-secondary/30 border-none rounded-2xl">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
+                  <SelectItem value="all">Global Status</SelectItem>
+                  <SelectItem value="todo">Pending Arrival</SelectItem>
+                  <SelectItem value="in_progress">Active Flow</SelectItem>
+                  <SelectItem value="completed">Success Logged</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                <SelectTrigger className="w-[180px] h-12 bg-secondary/30 border-none rounded-2xl">
+                  <SelectValue placeholder="Priority" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
+                  <SelectItem value="all">Global Priority</SelectItem>
+                  <SelectItem value="high">Critical Path</SelectItem>
+                  <SelectItem value="medium">Standard Flow</SelectItem>
+                  <SelectItem value="low">Maintenance</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="flex gap-2">
+                <Button variant="outline" className="h-12 w-12 rounded-2xl border-primary/5 hover:bg-primary/5 p-0">
+                  <Edit className="w-4 h-4 opacity-60" />
+                </Button>
+                <Button variant="outline" className="h-12 w-12 rounded-2xl border-primary/5 hover:bg-primary/5 p-0">
+                  <Trash2 className="w-4 h-4 text-destructive/60" />
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tasks Grid */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* Structured Task Feed */}
+      <div className="grid grid-cols-1 gap-6">
         {filteredTasks.map((task) => (
-          <Card key={task.id} className="bg-gradient-card shadow-card border-0">
-            <CardContent className="p-6">
-              <div className="flex flex-col lg:flex-row gap-4">
-                <div className="flex-1 space-y-3">
-                  <div className="flex items-start justify-between">
-                    <h3 className="text-lg font-semibold text-foreground">{task.title}</h3>
-                    <div className="flex gap-2">
-                      <Badge className={getStatusColor(task.status)}>
-                        {task.status.replace('_', ' ')}
+          <div key={task.id} className="group relative">
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-transparent rounded-[2.5rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm" />
+            <Card className="relative glass-card border-none hover:shadow-premium transition-all duration-500 rounded-[2.5rem] overflow-hidden">
+              <CardContent className="p-0">
+                <div className="flex flex-col lg:flex-row items-stretch">
+                  <div className="flex-1 p-8 space-y-4">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-3">
+                          <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">{task.title}</h3>
+                          <Badge className={`${getStatusColor(task.status)} rounded-full px-3 text-[10px] font-bold uppercase`}>
+                            {task.status.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                        <p className="text-muted-foreground leading-relaxed max-w-2xl line-clamp-2">
+                          {task.description}
+                        </p>
+                      </div>
+                      <Badge variant="outline" className={`${getPriorityColor(task.priority)} rounded-xl px-3 border-opacity-20 bg-opacity-5`}>
+                        {task.priority} Priority
                       </Badge>
-                      <Badge variant="outline" className={getPriorityColor(task.priority)}>
-                        {task.priority}
-                      </Badge>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-8 pt-4 border-t border-border/10">
+                      <div className="flex items-center gap-3 text-sm">
+                        <Avatar className="w-10 h-10 border-2 border-background shadow-premium">
+                          <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs uppercase">
+                            {task.assigneeName.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase pl-0.5 mb-0.5">Assigned Agent</p>
+                          <p className="font-semibold text-foreground">{task.assigneeName}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase pl-0.5 mb-0.5">Deadline</p>
+                        <div className="flex items-center gap-2 text-sm text-foreground font-medium">
+                          <Calendar className="w-4 h-4 text-primary" />
+                          {format(task.deadline, 'MMM dd, yyyy')}
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-[150px] space-y-1.5 pt-2">
+                        <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase px-1">
+                          <span>Flow Completion</span>
+                          <span>{task.completionPercentage}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-secondary/50 rounded-full overflow-hidden">
+                          <div className="h-full bg-primary transition-all duration-1000 ease-out" style={{ width: `${task.completionPercentage}%` }} />
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  
-                  <p className="text-muted-foreground line-clamp-2">{task.description}</p>
-                  
-                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center">
-                      <User className="w-4 h-4 mr-1" />
-                      <Avatar className="w-6 h-6 mr-2">
-                        <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                          {task.assigneeName.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {task.assigneeName}
-                    </div>
-                    <div className="flex items-center">
-                      <Calendar className="w-4 h-4 mr-1" />
-                      Due {format(task.deadline, 'MMM dd, yyyy')}
-                    </div>
-                    <div>
-                      Progress: {task.completionPercentage}%
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="flex flex-col justify-between gap-2 lg:w-32">
-                  <div className="flex flex-col gap-2">
-                    <Link to={`/tasks/${task.id}`}>
-                      <Button variant="outline" size="sm" className="w-full">
-                        <Eye className="w-4 h-4 mr-1" />
-                        View
-                      </Button>
-                    </Link>
+
+                  <div className="bg-secondary/20 p-8 flex flex-row lg:flex-col justify-center gap-3 border-l border-border/5">
+                    <Button variant="ghost" size="lg" className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-primary hover:text-white transition-all group/btn" asChild>
+                      <Link to={`/tasks/${task.id}`}>
+                        <Eye className="w-5 h-5 lg:mr-3" />
+                        <span className="hidden lg:inline font-bold">Details</span>
+                      </Link>
+                    </Button>
                     {(user?.role === 'manager' || user?.role === 'admin') && (
                       <>
-                        <Link to={`/tasks/${task.id}/edit`}>
-                          <Button variant="outline" size="sm" className="w-full">
-                            <Edit className="w-4 h-4 mr-1" />
-                            Edit
-                          </Button>
-                        </Link>
-                        <Button variant="outline" size="sm" className="w-full text-destructive hover:bg-destructive hover:text-destructive-foreground">
-                          <Trash2 className="w-4 h-4 mr-1" />
-                          Delete
+                        <Button variant="ghost" size="lg" className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-warning hover:text-white transition-all" asChild>
+                          <Link to={`/tasks/${task.id}/edit`}>
+                            <Edit className="w-5 h-5 lg:mr-3" />
+                            <span className="hidden lg:inline font-bold">Modify</span>
+                          </Link>
+                        </Button>
+                        <Button variant="ghost" size="lg" className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-destructive hover:text-white transition-all">
+                          <Trash2 className="w-5 h-5 lg:mr-3" />
+                          <span className="hidden lg:inline font-bold text-red-500 group-hover:text-white">Relocate</span>
                         </Button>
                       </>
                     )}
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         ))}
       </div>
 
       {filteredTasks.length === 0 && (
-        <Card className="bg-gradient-card shadow-card border-0">
-          <CardContent className="p-12 text-center">
-            <CheckSquare className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">No tasks found</h3>
-            <p className="text-muted-foreground mb-4">
-              {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all' 
-                ? 'Try adjusting your filters or search terms'
-                : 'Get started by creating your first task'
-              }
-            </p>
+        <Card className="glass-card mt-10">
+          <CardContent className="p-24 text-center space-y-6">
+            <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center mx-auto border border-primary/10">
+              <CheckSquare className="w-12 h-12 text-primary/40" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold text-foreground">Initiative Archive Empty</h3>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all'
+                  ? 'The current refinement criteria yielded zero results. Try resetting the filters.'
+                  : 'Start your organizational growth by cataloging your first strategic initiative.'
+                }
+              </p>
+            </div>
             {(user?.role === 'manager' || user?.role === 'admin') && (
-              <Link to="/tasks/new">
-                <Button className="bg-gradient-primary hover:opacity-90">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create Task
-                </Button>
-              </Link>
+              <Button size="lg" className="rounded-2xl bg-gradient-primary shadow-elegant" asChild>
+                <Link to="/tasks/new">
+                  <Plus className="w-5 h-5 mr-3" />
+                  Create First Initiative
+                </Link>
+              </Button>
             )}
           </CardContent>
         </Card>
       )}
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 

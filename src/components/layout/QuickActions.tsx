@@ -40,30 +40,25 @@ const QuickActions = ({ userRole }: QuickActionsProps) => {
   const actions = getQuickActions();
 
   return (
-    <Card className="mb-6">
-      <CardContent className="p-4">
-        <h3 className="text-sm font-medium text-muted-foreground mb-3">Quick Actions</h3>
-        <div className="flex flex-wrap gap-2">
-          {actions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <Button
-                key={action.href}
-                variant={action.variant}
-                size="sm"
-                asChild
-                className="flex items-center space-x-2"
-              >
-                <Link to={action.href}>
-                  <Icon className="w-4 h-4" />
-                  <span>{action.label}</span>
-                </Link>
-              </Button>
-            );
-          })}
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex items-center gap-2">
+      {actions.map((action) => {
+        const Icon = action.icon;
+        return (
+          <Button
+            key={action.href}
+            variant={action.variant}
+            size="sm"
+            asChild
+            className="hidden md:flex items-center gap-2 h-9 px-4 rounded-full transition-all hover:scale-105"
+          >
+            <Link to={action.href}>
+              <Icon className="w-4 h-4" />
+              <span>{action.label}</span>
+            </Link>
+          </Button>
+        );
+      })}
+    </div>
   );
 };
 

@@ -25,22 +25,23 @@ const Auth = () => {
     setIsLoading(true);
 
     const { error } = await login(loginEmail, loginPassword);
-    
+
     if (error) {
       toast({
         title: 'Login failed',
         description: error.message,
         variant: 'destructive',
       });
+      setIsLoading(false);
     } else {
       toast({
         title: 'Welcome back!',
         description: 'Successfully logged in.',
       });
-      navigate('/dashboard');
+      setIsLoading(false);
+      // Don't manually navigate - let the isAuthenticated check handle it
+      // The redirect will happen automatically when isAuthenticated becomes true
     }
-    
-    setIsLoading(false);
   };
 
   return (

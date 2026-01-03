@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import StatsCard from './StatsCard';
 import { TaskStatusChart, PriorityChart } from '../charts/TaskChart';
-import { CheckSquare, Clock, Users, AlertTriangle, Plus, TrendingUp } from 'lucide-react';
+import { CheckSquare, Clock, Users, AlertTriangle, Plus, TrendingUp, ArrowRight, Check } from 'lucide-react';
 import { format } from 'date-fns';
 import { tasksService } from '@/services/tasks';
 import { usersService } from '@/services/users';
@@ -93,14 +93,14 @@ const ManagerDashboard = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-8 pb-20">
+      {/* Refined Header */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Manager Dashboard</h1>
-          <p className="text-muted-foreground">Track team progress and manage tasks</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Operational Intelligence</h1>
+          <p className="text-muted-foreground text-sm">Team output tracking and resource utilization.</p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90" asChild>
+        <Button size="sm" className="rounded-xl shadow-sm" asChild>
           <NavLink to="/tasks/new">
             <Plus className="w-4 h-4 mr-2" />
             Create Task
@@ -108,137 +108,156 @@ const ManagerDashboard = () => {
         </Button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Interactive Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatsCard
-          title="Total Tasks"
+          title="Active Projects"
           value={stats.total}
-          icon={<CheckSquare className="w-6 h-6" />}
+          icon={<CheckSquare className="w-6 h-6 text-primary" />}
           trend={{ value: 12, isPositive: true }}
+          className="premium-card"
         />
         <StatsCard
-          title="Completed"
+          title="Success Rate"
           value={stats.completed}
-          icon={<CheckSquare className="w-6 h-6" />}
+          icon={<CheckSquare className="w-6 h-6 text-success" />}
           trend={{ value: 8, isPositive: true }}
+          className="premium-card"
         />
         <StatsCard
-          title="In Progress"
+          title="In Propagation"
           value={stats.inProgress}
-          icon={<Clock className="w-6 h-6" />}
+          icon={<Clock className="w-6 h-6 text-warning" />}
+          className="premium-card"
         />
         <StatsCard
-          title="Overdue"
+          title="Critical Alerts"
           value={stats.overdue}
-          icon={<AlertTriangle className="w-6 h-6" />}
+          icon={<AlertTriangle className="w-6 h-6 text-destructive" />}
           trend={{ value: -15, isPositive: false }}
-          className="border-l-4 border-l-destructive"
+          className="premium-card border-l-4 border-destructive/50"
         />
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <TaskStatusChart 
-          data={{
-            completed: stats.completed,
-            inProgress: stats.inProgress,
-            todo: stats.todo,
-          }}
-          type="bar"
-        />
-        <PriorityChart data={priorityStats} />
-      </div>
+      {/* Main Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 auto-rows-[minmax(350px,auto)]">
+        {/* Analytics Hub */}
+        <div className="lg:col-span-8 lg:row-span-2">
+          <Card className="h-full glass-card overflow-hidden group">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-xl font-bold">Operational Analytics</CardTitle>
+              <nav className="flex gap-1 bg-secondary/30 p-1 rounded-xl">
+                <Button variant="ghost" size="sm" className="rounded-lg h-7 px-3 text-[10px] uppercase font-bold text-primary bg-background shadow-premium">Status</Button>
+                <Button variant="ghost" size="sm" className="rounded-lg h-7 px-3 text-[10px] uppercase font-bold text-muted-foreground">Priority</Button>
+              </nav>
+            </CardHeader>
+            <CardContent className="h-[450px]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full py-4">
+                <TaskStatusChart
+                  data={{
+                    completed: stats.completed,
+                    inProgress: stats.inProgress,
+                    todo: stats.todo,
+                  }}
+                  type="bar"
+                />
+                <PriorityChart data={priorityStats} />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Performers */}
-        <Card className="bg-gradient-card shadow-card border-0">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold flex items-center">
-              <TrendingUp className="w-5 h-5 mr-2 text-primary" />
-              Top Performers
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+        {/* Talent Leaderboard */}
+        <div className="lg:col-span-4 lg:row-span-2">
+          <Card className="h-full glass-card flex flex-col">
+            <CardHeader>
+              <CardTitle className="text-xl font-bold flex items-center">
+                <TrendingUp className="w-5 h-5 mr-3 text-primary" />
+                Talent Pulse
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-1 space-y-4">
               {topPerformers.length > 0 ? (
                 topPerformers.map((performer, index) => (
-                  <div key={performer.id} className="flex items-center justify-between p-3 rounded-lg bg-background">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-semibold">
-                        {index + 1}
+                  <div key={performer.id} className="group p-4 rounded-2xl bg-secondary/30 border border-transparent hover:border-border/50 hover:bg-secondary/50 transition-all">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                          #{index + 1}
+                        </div>
+                        <p className="font-bold text-sm">{performer.name}</p>
                       </div>
-                      <div>
-                        <p className="font-medium text-foreground">{performer.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {performer.completedTasks} of {performer.totalTasks} tasks completed
-                        </p>
+                      <Badge variant="secondary" className="bg-success/10 text-success border-success/20 rounded-full text-[10px]">
+                        {performer.completionRate}%
+                      </Badge>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase opacity-60">
+                        <span>Utilization</span>
+                        <span>{performer.completedTasks} / {performer.totalTasks} Units</span>
+                      </div>
+                      <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-primary h-full transition-all duration-1000" style={{ width: `${performer.completionRate}%` }} />
                       </div>
                     </div>
-                    <Badge variant="secondary" className="bg-success text-success-foreground">
-                      {performer.completionRate}%
-                    </Badge>
                   </div>
                 ))
               ) : (
-                <p className="text-center text-muted-foreground py-4">No data available</p>
+                <div className="text-center py-20 text-muted-foreground">Scanning for patterns...</div>
               )}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
 
-        {/* Recent Tasks */}
-        <Card className="bg-gradient-card shadow-card border-0">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold">Recent Tasks</CardTitle>
-            <Button variant="outline" size="sm" asChild>
-              <NavLink to="/tasks">See More</NavLink>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {recentTasks.length > 0 ? (
-                recentTasks.map((task) => (
-                  <div key={task.id} className="flex items-center justify-between p-3 rounded-lg bg-background border">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-foreground truncate">{task.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Assigned to {task.assigneeName}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Due {format(task.deadline, 'MMM dd, yyyy')}
-                      </p>
+        {/* Action stream - Full width integration */}
+        <div className="lg:col-span-12">
+          <Card className="glass-card">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-xl font-bold">Recent Initiatives</CardTitle>
+              <Button variant="outline" size="sm" className="rounded-full px-5 border-primary/10 hover:bg-primary/5" asChild>
+                <NavLink to="/tasks">Exploration Hub</NavLink>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {recentTasks.length > 0 ? (
+                  recentTasks.map((task) => (
+                    <div key={task.id} className="p-5 rounded-3xl bg-secondary/20 border border-border/50 hover:border-primary/20 transition-all group">
+                      <div className="flex justify-between items-start mb-4">
+                        <Badge
+                          className={
+                            task.status === 'completed' ? 'bg-success/10 text-success border-success/20' :
+                              task.status === 'in_progress' ? 'bg-primary/10 text-primary border-primary/20' :
+                                'bg-muted/50 text-muted-foreground border-transparent'
+                          }
+                        >
+                          {task.status.replace('_', ' ')}
+                        </Badge>
+                        <Badge variant="outline" className="border-border/50 text-[10px] uppercase tracking-tighter">
+                          {task.priority}
+                        </Badge>
+                      </div>
+                      <h4 className="font-bold text-sm mb-1 truncate group-hover:text-primary transition-colors">{task.title}</h4>
+                      <p className="text-xs text-muted-foreground mb-4">Assigned to <span className="text-foreground/80 font-medium">{task.assigneeName}</span></p>
+
+                      <div className="flex items-center justify-between pt-4 border-t border-border/10">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{format(task.deadline, 'MMM dd')}</span>
+                        </div>
+                        <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full p-0 hover:bg-primary hover:text-white" asChild>
+                          <NavLink to={`/tasks/${task.id}`}><Plus className="w-4 h-4 rotate-45" /></NavLink>
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex flex-col items-end space-y-1">
-                      <Badge 
-                        variant="secondary" 
-                        className={
-                          task.status === 'completed' ? 'bg-success text-success-foreground' :
-                          task.status === 'in_progress' ? 'bg-primary text-primary-foreground' :
-                          'bg-muted text-muted-foreground'
-                        }
-                      >
-                        {task.status.replace('_', ' ')}
-                      </Badge>
-                      <Badge 
-                        variant="outline"
-                        className={
-                          task.priority === 'high' ? 'border-destructive text-destructive' :
-                          task.priority === 'medium' ? 'border-warning text-warning' :
-                          'border-success text-success'
-                        }
-                      >
-                        {task.priority}
-                      </Badge>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-center text-muted-foreground py-4">No tasks available</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                  ))
+                ) : (
+                  <p className="col-span-full text-center text-muted-foreground py-10 italic">Workspace is currently clear.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

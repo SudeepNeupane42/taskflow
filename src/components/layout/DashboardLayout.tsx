@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { AppSidebar } from './AppSidebar';
 import BreadcrumbNavigation from './Breadcrumb';
 import QuickActions from './QuickActions';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { UserRole } from '@/types/auth';
 
 interface DashboardLayoutProps {
@@ -15,18 +15,20 @@ interface DashboardLayoutProps {
 const DashboardLayout = ({ children, userRole, userName, onLogout }: DashboardLayoutProps) => {
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background">
-        <AppSidebar userRole={userRole} userName={userName} onLogout={onLogout} />
-        <div className="flex-1 flex flex-col w-full">
-          <header className="flex h-14 items-center border-b px-4 bg-background">
-            <BreadcrumbNavigation userRole={userRole} />
-          </header>
-          <main className="flex-1 p-6 w-full max-w-full">
+      <AppSidebar userRole={userRole} userName={userName} onLogout={onLogout} />
+      <SidebarInset className="bg-background/50 backdrop-blur-sm">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b px-6 glass-morphism">
+          <BreadcrumbNavigation userRole={userRole} />
+          <div className="flex items-center gap-4">
             <QuickActions userRole={userRole} />
+          </div>
+        </header>
+        <main className="flex-1 p-8 lg:p-10 max-w-[1600px] mx-auto w-full">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
             {children}
-          </main>
-        </div>
-      </div>
+          </div>
+        </main>
+      </SidebarInset>
     </SidebarProvider>
   );
 };

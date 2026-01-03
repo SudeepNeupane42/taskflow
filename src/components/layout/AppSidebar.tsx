@@ -1,15 +1,16 @@
-import { 
-  LayoutDashboard, 
-  CheckSquare, 
-  Plus, 
-  Users, 
+import {
+  LayoutDashboard,
+  CheckSquare,
+  Plus,
+  Users,
   Bell,
   BarChart3,
   UserCircle,
   UserPlus,
   Clock,
   Activity,
-  Settings
+  Settings,
+  Award
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -89,7 +90,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
         { icon: CheckSquare, label: 'All Tasks', href: '/tasks', badge: taskCount > 0 ? taskCount.toString() : undefined },
       ]
     } : userRole === 'manager' ? {
-      label: 'Task Management', 
+      label: 'Task Management',
       items: [
         { icon: CheckSquare, label: 'Manage Tasks', href: '/tasks', badge: taskCount > 0 ? taskCount.toString() : undefined },
         { icon: Plus, label: 'Create Task', href: '/tasks/new' },
@@ -125,6 +126,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
     const personalGroup = {
       label: 'Personal',
       items: [
+        { icon: Award, label: 'Performance', href: '/performance' },
         { icon: Bell, label: 'Notifications', href: '/notifications', badge: notificationCount > 0 ? notificationCount.toString() : undefined },
         { icon: UserCircle, label: 'Profile', href: '/profile' },
         { icon: Settings, label: 'Settings', href: '/settings' },
@@ -144,40 +146,58 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r">
-      <SidebarHeader className="border-b">
-        <div className="flex items-center gap-2 px-2 py-2">
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-primary">
-            <CheckSquare className="size-4 text-primary-foreground" />
+    <Sidebar collapsible="icon" className="border-r border-border/50 bg-background/50 backdrop-blur-xl">
+      <SidebarHeader className="border-b border-border/10 p-4">
+        <div className="flex items-center gap-3 px-2">
+          <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-gradient-primary shadow-elegant">
+            <CheckSquare className="size-5 text-white" />
           </div>
           {!isCollapsed && (
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold">TaskFlow</span>
+            <div className="grid flex-1 text-left leading-tight">
+              <span className="truncate text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">TaskFlow</span>
+              <span className="truncate text-[10px] uppercase tracking-widest font-bold text-primary/60">Intelligence Hub</span>
             </div>
           )}
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0">
+      <SidebarContent className="gap-2 py-4">
         {navGroups.map((group, groupIndex) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroup key={group.label} className="px-3">
+            {!isCollapsed && (
+              <SidebarGroupLabel className="px-2 text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground/50 mb-2">
+                {group.label}
+              </SidebarGroupLabel>
+            )}
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item: any) => {
                   const Icon = item.icon;
                   const isActive = isActiveRoute(item.href);
-                  
+
                   return (
                     <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton asChild isActive={isActive}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive}
+                        className={cn(
+                          "h-10 px-3 rounded-xl transition-all duration-200",
+                          isActive
+                            ? "bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20"
+                            : "hover:bg-secondary/50 hover:translate-x-1"
+                        )}
+                      >
                         <NavLink to={item.href}>
-                          <Icon className="size-4" />
-                          <span>{item.label}</span>
+                          <Icon className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")} />
+                          <span className={cn("font-medium", isActive ? "text-primary" : "text-foreground/80")}>{item.label}</span>
                           {item.badge && !isCollapsed && (
-                            <Badge 
-                              variant={isActive ? "secondary" : "outline"} 
-                              className="ml-auto text-xs h-5 px-1.5"
+                            <Badge
+                              className={cn(
+                                "ml-auto text-[10px] h-4.5 px-1.5 rounded-full font-bold",
+                                isActive
+                                  ? "bg-primary text-white"
+                                  : "bg-secondary text-muted-foreground border-none"
+                              )}
                             >
                               {item.badge}
                             </Badge>
@@ -189,40 +209,42 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
                 })}
               </SidebarMenu>
             </SidebarGroupContent>
-            {groupIndex < navGroups.length - 1 && <Separator className="mx-2" />}
           </SidebarGroup>
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t">
+      <SidebarFooter className="border-t border-border/10 bg-secondary/10 p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex items-center gap-2 px-2 py-2">
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
+            <div className={cn(
+              "flex items-center gap-3 p-2 rounded-2xl transition-all",
+              !isCollapsed && "bg-white/50 dark:bg-black/50 backdrop-blur-sm border border-white/20 dark:border-white/5 shadow-premium"
+            )}>
+              <Avatar className="h-9 w-9 rounded-xl shadow-elegant ring-2 ring-background">
+                <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary to-primary-glow text-white font-bold text-xs">
                   {userName.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               {!isCollapsed && (
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{userName}</span>
-                  <span className="truncate text-xs text-muted-foreground capitalize">{userRole}</span>
+                  <p className="truncate font-bold text-foreground">{userName}</p>
+                  <p className="truncate text-[10px] font-bold text-muted-foreground/60 uppercase tracking-tighter">{userRole}</p>
                 </div>
               )}
             </div>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <Button 
-              variant="ghost" 
-              size="sm" 
+          <SidebarMenuItem className="mt-2">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={onLogout}
               className={cn(
-                "w-full justify-start h-8",
-                isCollapsed && "justify-center px-2"
+                "w-full justify-start h-10 rounded-xl hover:bg-destructive/10 hover:text-destructive group transition-all",
+                isCollapsed && "justify-center px-0"
               )}
             >
-              <Activity className="size-4" />
-              {!isCollapsed && <span className="ml-2">Logout</span>}
+              <Activity className="size-4 text-muted-foreground group-hover:text-destructive" />
+              {!isCollapsed && <span className="ml-3 font-bold text-xs uppercase tracking-wider">Sign Out</span>}
             </Button>
           </SidebarMenuItem>
         </SidebarMenu>

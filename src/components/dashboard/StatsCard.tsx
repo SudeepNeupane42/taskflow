@@ -15,7 +15,7 @@ interface StatsCardProps {
 
 const StatsCard = ({ title, value, icon, trend, className }: StatsCardProps) => {
   return (
-    <Card className={cn("bg-gradient-card shadow-card border-0 hover:shadow-elegant transition-shadow", className)}>
+    <Card className={cn("premium-card border border-border/50", className)}>
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div>

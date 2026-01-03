@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { UserRole } from '@/types/auth';
 import { ArrowLeft, Save, User, Mail, Shield, Users as UsersIcon } from 'lucide-react';
-import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -27,32 +27,36 @@ const CreateUser = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
     }
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 8) {
       newErrors.password = 'Password must be at least 8 characters';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[0-9]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one number';
     }
-    
+
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
     }
 
     setErrors(newErrors);
-    
+
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true);
       try {
@@ -71,7 +75,12 @@ const CreateUser = () => {
         });
 
         if (error) {
+          console.error("Function error:", error);
           throw new Error(error.message || 'Failed to create user');
+        }
+
+        if (data && data.error) {
+          throw new Error(data.error.message || data.error || 'Failed to create user');
         }
 
         toast({
@@ -80,9 +89,17 @@ const CreateUser = () => {
         });
         navigate('/users');
       } catch (error: any) {
+        let errorMessage = error.message;
+
+        if (errorMessage.includes('User already registered') || errorMessage.includes('User already exists')) {
+          errorMessage = 'A user with this email already exists.';
+        } else if (errorMessage.includes('weak_password')) {
+          errorMessage = 'Password is too weak. Please use a stronger password.';
+        }
+
         toast({
           title: "Error creating user",
-          description: error.message,
+          description: errorMessage,
           variant: "destructive",
         });
       } finally {
@@ -116,8 +133,7 @@ const CreateUser = () => {
   };
 
   return (
-    <ProtectedRoute allowedRoles={['admin']}>
-      <div className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -206,7 +222,7 @@ const CreateUser = () => {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Enter password (min. 8 characters)..."
+                    placeholder="Min. 8 chars, 1 uppercase, 1 number..."
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     className={errors.password ? 'border-destructive' : ''}
@@ -248,11 +264,13 @@ const CreateUser = () => {
                   </p>
                 </div>
 
-                <div className="space-y-2">
+                <div className="flex items-center justify-between pt-2 border-t border-border/50">
                   <Label className="text-xs uppercase font-medium text-muted-foreground">Role</Label>
-                  <Badge className={getRoleColor(formData.role)}>
-                    {getRoleIcon(formData.role)}
-                    <span className="ml-1 capitalize">{formData.role}</span>
+                  <Badge className={cn("px-2 py-0.5", getRoleColor(formData.role))}>
+                    <div className="flex items-center gap-1.5">
+                      {getRoleIcon(formData.role)}
+                      <span className="capitalize">{formData.role}</span>
+                    </div>
                   </Badge>
                 </div>
               </CardContent>
@@ -286,8 +304,7 @@ const CreateUser = () => {
           </div>
         </div>
       </form>
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 
