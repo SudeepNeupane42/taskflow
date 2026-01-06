@@ -13,7 +13,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { TaskPriority } from '@/types/task';
 import { tasksService } from '@/services/tasks';
 import { supabase } from '@/integrations/supabase/client';
-import { CalendarIcon, Save, ArrowLeft, X, Plus } from 'lucide-react';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import { CalendarIcon, Save, ArrowLeft, X, Plus, Check, ChevronsUpDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FieldWrapper, validateRequired, validateDate } from '@/components/ui/form-validation';
@@ -32,9 +40,10 @@ const CreateTask = () => {
     title: '',
     description: '',
     priority: 'medium' as TaskPriority,
-    assigneeId: '',
+    assigneeIds: [] as string[],
     deadline: undefined as Date | undefined,
   });
+  const [openAssignee, setOpenAssignee] = useState(false);
 
   const [subtasks, setSubtasks] = useState<Array<{ id: string; title: string; completed: boolean }>>([]);
   const [employees, setEmployees] = useState<Array<{ id: string; name: string }>>([]);
@@ -67,8 +76,7 @@ const CreateTask = () => {
     const titleError = validateRequired(formData.title, 'Title');
     if (titleError) newErrors.title = titleError;
 
-    const assigneeError = validateRequired(formData.assigneeId, 'Assignee');
-    if (assigneeError) newErrors.assigneeId = assigneeError;
+    if (formData.assigneeIds.length === 0) newErrors.assigneeId = 'At least one assignee is required';
 
     const deadlineError = validateDate(formData.deadline || null, 'Deadline');
     if (deadlineError) newErrors.deadline = deadlineError;
@@ -106,7 +114,7 @@ const CreateTask = () => {
         description: formData.description,
         status: 'todo',
         priority: formData.priority,
-        assignee_id: formData.assigneeId,
+        assigneeIds: formData.assigneeIds,
         deadline: formData.deadline,
       });
 
@@ -233,24 +241,65 @@ const CreateTask = () => {
 
                   <FieldWrapper error={errors.assigneeId}>
                     <Label>Assign to *</Label>
-                    <Select
-                      value={formData.assigneeId}
-                      onValueChange={(value) => {
-                        setFormData({ ...formData, assigneeId: value });
-                        if (errors.assigneeId) setErrors({ ...errors, assigneeId: '' });
-                      }}
-                    >
-                      <SelectTrigger className={errors.assigneeId ? 'border-destructive' : ''}>
-                        <SelectValue placeholder="Select team member" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {employees.map((employee) => (
-                          <SelectItem key={employee.id} value={employee.id}>
-                            {employee.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label>Assign to *</Label>
+                    <Popover open={openAssignee} onOpenChange={setOpenAssignee}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={openAssignee}
+                          className={cn(
+                            "w-full justify-between",
+                            errors.assigneeId && "border-destructive"
+                          )}
+                        >
+                          {formData.assigneeIds.length > 0
+                            ? `${formData.assigneeIds.length} selected`
+                            : "Select team members..."}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[300px] p-0">
+                        <Command>
+                          <CommandInput placeholder="Search team..." />
+                          <CommandList>
+                            <CommandEmpty>No team member found.</CommandEmpty>
+                            <CommandGroup>
+                              {employees.map((employee) => (
+                                <CommandItem
+                                  key={employee.id}
+                                  value={employee.name}
+                                  onSelect={() => {
+                                    setFormData(prev => {
+                                      const ids = prev.assigneeIds.includes(employee.id)
+                                        ? prev.assigneeIds.filter(id => id !== employee.id)
+                                        : [...prev.assigneeIds, employee.id];
+
+                                      if (errors.assigneeId && ids.length > 0) {
+                                        const newErrors = { ...errors };
+                                        delete newErrors.assigneeId;
+                                        setErrors(newErrors);
+                                      }
+                                      return { ...prev, assigneeIds: ids };
+                                    });
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      formData.assigneeIds.includes(employee.id)
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    )}
+                                  />
+                                  {employee.name}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </FieldWrapper>
                 </div>
 
@@ -364,8 +413,8 @@ const CreateTask = () => {
                 <div>
                   <Label className="text-xs uppercase font-medium text-muted-foreground">Assignee</Label>
                   <p className="text-foreground">
-                    {formData.assigneeId
-                      ? employees.find(e => e.id === formData.assigneeId)?.name || 'Unknown'
+                    {formData.assigneeIds.length > 0
+                      ? `${formData.assigneeIds.length} members`
                       : 'Not assigned'
                     }
                   </p>

@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   }
 
   return (
-    <DashboardLayout userRole={user.role} userName={user.name} onLogout={logout}>
+    <DashboardLayout userRole={user.role} userName={user.name} userAvatar={user.avatar} onLogout={logout}>
       {children}
     </DashboardLayout>
   );

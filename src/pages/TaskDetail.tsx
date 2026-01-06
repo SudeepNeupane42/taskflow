@@ -12,24 +12,25 @@ import { Task, TaskStatus } from '@/types/task';
 import { tasksService } from '@/services/tasks';
 import { toast } from '@/hooks/use-toast';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { 
-  ArrowLeft, 
-  Edit, 
-  Calendar, 
-  User, 
-  Clock, 
-  MessageCircle, 
+import {
+  ArrowLeft,
+  Edit,
+  Calendar,
+  User,
+  Clock,
+  MessageCircle,
   CheckSquare,
   AlertTriangle,
   Send
 } from 'lucide-react';
 import { format } from 'date-fns';
+import RiskExplanation from '@/components/tasks/RiskExplanation';
 
 const TaskDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  
+
   const [task, setTask] = useState<Task | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [newComment, setNewComment] = useState('');
@@ -97,7 +98,7 @@ const TaskDetail = () => {
 
   const handleAddComment = async () => {
     if (!newComment.trim() || !task) return;
-    
+
     try {
       setIsSubmitting(true);
       await tasksService.addComment(task.id, newComment);
@@ -167,7 +168,7 @@ const TaskDetail = () => {
             <p className="text-muted-foreground">Task Details & Progress</p>
           </div>
         </div>
-        {(user?.role === 'manager' || user?.role === 'admin' || task.assigneeId === user?.id) && (
+        {(user?.role === 'manager' || user?.role === 'admin' || task.assignees.some(a => a.id === user?.id)) && (
           <div className="flex gap-2">
             {(user?.role === 'manager' || user?.role === 'admin') && (
               <Link to={`/tasks/${task.id}/edit`}>
@@ -207,13 +208,17 @@ const TaskDetail = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-foreground">{task.description}</p>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">Assigned to</p>
-                    <p className="font-medium text-foreground">{task.assigneeName}</p>
+                    <p className="font-medium text-foreground">
+                      {task.assignees.length > 0
+                        ? task.assignees.map(a => a.name).join(', ')
+                        : 'Unassigned'}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -259,7 +264,7 @@ const TaskDetail = () => {
                       <Checkbox
                         checked={subtask.completed}
                         onCheckedChange={(checked) => handleSubtaskToggle(subtask.id, checked as boolean)}
-                        disabled={user?.id !== task.assigneeId && user?.role !== 'manager' && user?.role !== 'admin'}
+                        disabled={!task.assignees.some(a => a.id === user?.id) && user?.role !== 'manager' && user?.role !== 'admin'}
                       />
                       <span className={`flex-1 ${subtask.completed ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                         {subtask.title}
@@ -320,10 +325,14 @@ const TaskDetail = () => {
           </Card>
         </div>
 
+
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Risk Panel - Top of Sidebar */}
+          <RiskExplanation task={task} />
+
           {/* Quick Actions */}
-          {(user?.id === task.assigneeId || user?.role === 'manager' || user?.role === 'admin') && (
+          {(task.assignees.some(a => a.id === user?.id) || user?.role === 'manager' || user?.role === 'admin') && (
             <Card className="bg-gradient-card shadow-card border-0">
               <CardHeader>
                 <CardTitle>Update Status</CardTitle>
@@ -368,10 +377,10 @@ const TaskDetail = () => {
                 <p className="text-xs uppercase font-medium text-muted-foreground">Last Updated</p>
                 <p className="text-foreground">{format(task.updatedAt, 'MMM dd, yyyy h:mm a')}</p>
               </div>
-              <div>
+              {/* <div>
                 <p className="text-xs uppercase font-medium text-muted-foreground">Task ID</p>
                 <p className="text-foreground font-mono">#{task.id}</p>
-              </div>
+              </div> */}
             </CardContent>
           </Card>
         </div>

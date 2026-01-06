@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { TaskStatus, TaskPriority, Task } from '@/types/task';
 import { Search, Filter, Plus, Eye, Edit, Trash2, Calendar, User, CheckSquare } from 'lucide-react';
@@ -14,12 +14,15 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { tasksService } from '@/services/tasks';
 import { toast } from '@/hooks/use-toast';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import RiskBadge from '@/components/tasks/RiskBadge';
+import { cn } from '@/lib/utils';
 
 const Tasks = () => {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
+  const [riskFilter, setRiskFilter] = useState<string>('all');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -49,7 +52,14 @@ const Tasks = () => {
       task.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesPriority;
+
+    const score = task.riskScore || 0;
+    const matchesRisk = riskFilter === 'all' ||
+      (riskFilter === 'high' && score >= 70) ||
+      (riskFilter === 'medium' && score >= 40 && score < 70) ||
+      (riskFilter === 'low' && score < 40);
+
+    return matchesSearch && matchesStatus && matchesPriority && matchesRisk;
   });
 
   const getStatusColor = (status: TaskStatus) => {
@@ -63,11 +73,18 @@ const Tasks = () => {
 
   const getPriorityColor = (priority: TaskPriority) => {
     switch (priority) {
+      case 'critical': return 'border-destructive text-destructive font-bold';
       case 'high': return 'border-destructive text-destructive';
       case 'medium': return 'border-warning text-warning';
       case 'low': return 'border-success text-success';
       default: return 'border-muted text-muted-foreground';
     }
+  };
+
+  const getRiskColor = (score: number) => {
+    if (score >= 70) return 'text-destructive';
+    if (score >= 40) return 'text-warning';
+    return 'text-success';
   };
 
   if (isLoading) {
@@ -113,35 +130,39 @@ const Tasks = () => {
             </div>
             <div className="flex flex-wrap gap-4 lg:flex-nowrap">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[180px] h-12 bg-secondary/30 border-none rounded-2xl">
+                <SelectTrigger className="w-[160px] h-12 bg-secondary/30 border-none rounded-2xl">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
                   <SelectItem value="all">Global Status</SelectItem>
-                  <SelectItem value="todo">Pending Arrival</SelectItem>
-                  <SelectItem value="in_progress">Active Flow</SelectItem>
-                  <SelectItem value="completed">Success Logged</SelectItem>
+                  <SelectItem value="todo">Pending</SelectItem>
+                  <SelectItem value="in_progress">Active</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                <SelectTrigger className="w-[180px] h-12 bg-secondary/30 border-none rounded-2xl">
+                <SelectTrigger className="w-[160px] h-12 bg-secondary/30 border-none rounded-2xl">
                   <SelectValue placeholder="Priority" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
                   <SelectItem value="all">Global Priority</SelectItem>
-                  <SelectItem value="high">Critical Path</SelectItem>
-                  <SelectItem value="medium">Standard Flow</SelectItem>
-                  <SelectItem value="low">Maintenance</SelectItem>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
                 </SelectContent>
               </Select>
-              <div className="flex gap-2">
-                <Button variant="outline" className="h-12 w-12 rounded-2xl border-primary/5 hover:bg-primary/5 p-0">
-                  <Edit className="w-4 h-4 opacity-60" />
-                </Button>
-                <Button variant="outline" className="h-12 w-12 rounded-2xl border-primary/5 hover:bg-primary/5 p-0">
-                  <Trash2 className="w-4 h-4 text-destructive/60" />
-                </Button>
-              </div>
+              <Select value={riskFilter} onValueChange={setRiskFilter}>
+                <SelectTrigger className="w-[160px] h-12 bg-secondary/30 border-none rounded-2xl">
+                  <SelectValue placeholder="Risk Level" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
+                  <SelectItem value="all">All Risks</SelectItem>
+                  <SelectItem value="high">High Risk (70+)</SelectItem>
+                  <SelectItem value="medium">Medium Risk</SelectItem>
+                  <SelectItem value="low">Low Risk</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </CardContent>
@@ -168,21 +189,43 @@ const Tasks = () => {
                           {task.description}
                         </p>
                       </div>
-                      <Badge variant="outline" className={`${getPriorityColor(task.priority)} rounded-xl px-3 border-opacity-20 bg-opacity-5`}>
-                        {task.priority} Priority
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <RiskBadge task={task} />
+                        <Badge variant="outline" className={`${getPriorityColor(task.priority)} rounded-xl px-3 border-opacity-20 bg-opacity-5`}>
+                          {task.priority} Priority
+                        </Badge>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-8 pt-4 border-t border-border/10">
                       <div className="flex items-center gap-3 text-sm">
-                        <Avatar className="w-10 h-10 border-2 border-background shadow-premium">
-                          <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs uppercase">
-                            {task.assigneeName.charAt(0)}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="flex -space-x-2 overflow-hidden">
+                          {task.assignees && task.assignees.length > 0 ? (
+                            task.assignees.map((assignee) => (
+                              <Avatar key={assignee.id} className="w-10 h-10 border-2 border-background shadow-premium inline-block ring-2 ring-background">
+                                <AvatarImage src={assignee.avatar || undefined} alt={assignee.name} />
+                                <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs uppercase">
+                                  {assignee.name.charAt(0)}
+                                </AvatarFallback>
+                              </Avatar>
+                            ))
+                          ) : (
+                            <Avatar className="w-10 h-10 border-2 border-background shadow-premium">
+                              <AvatarFallback className="bg-muted text-muted-foreground text-xs">
+                                ?
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                        </div>
                         <div>
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase pl-0.5 mb-0.5">Assigned Agent</p>
-                          <p className="font-semibold text-foreground">{task.assigneeName}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase pl-0.5 mb-0.5">Assigned Agents</p>
+                          <p className="font-semibold text-foreground">
+                            {task.assignees && task.assignees.length > 0
+                              ? task.assignees.length > 1
+                                ? `${task.assignees[0].name} +${task.assignees.length - 1}`
+                                : task.assignees[0].name
+                              : 'Unassigned'}
+                          </p>
                         </div>
                       </div>
                       <div className="flex flex-col gap-1">

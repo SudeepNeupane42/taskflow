@@ -3,20 +3,15 @@ import {
   CheckSquare,
   Plus,
   Users,
-  Bell,
-  BarChart3,
   UserCircle,
   UserPlus,
-  Clock,
-  Activity,
   Settings,
-  Award
+  Activity
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import {
   Sidebar,
   SidebarContent,
@@ -34,21 +29,20 @@ import { UserRole } from '@/types/auth';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { reportsService } from '@/services/reports';
-import { notificationsService } from '@/services/notifications';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AppSidebarProps {
   userRole: UserRole;
   userName: string;
+  userAvatar?: string;
   onLogout: () => void;
 }
 
-export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
+export function AppSidebar({ userRole, userName, userAvatar, onLogout }: AppSidebarProps) {
   const { state } = useSidebar();
   const location = useLocation();
   const isCollapsed = state === 'collapsed';
   const [taskCount, setTaskCount] = useState<number>(0);
-  const [notificationCount, setNotificationCount] = useState<number>(0);
 
   useEffect(() => {
     loadCounts();
@@ -67,10 +61,6 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
         const count = await reportsService.getUserTaskCount(session.user.id);
         setTaskCount(count);
       }
-
-      // Load notification count
-      const notifCount = await notificationsService.getUnreadCount(session.user.id);
-      setNotificationCount(notifCount);
     } catch (error) {
       console.error('Error loading counts:', error);
     }
@@ -115,25 +105,15 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
       ]
     } : null;
 
-    const analyticsGroup = (userRole === 'admin' || userRole === 'manager') ? {
-      label: 'Analytics & Reports',
-      items: [
-        { icon: BarChart3, label: 'Reports', href: '/reports' },
-        { icon: Clock, label: 'Activity Logs', href: '/activity' },
-      ]
-    } : null;
-
     const personalGroup = {
       label: 'Personal',
       items: [
-        { icon: Award, label: 'Performance', href: '/performance' },
-        { icon: Bell, label: 'Notifications', href: '/notifications', badge: notificationCount > 0 ? notificationCount.toString() : undefined },
         { icon: UserCircle, label: 'Profile', href: '/profile' },
         { icon: Settings, label: 'Settings', href: '/settings' },
       ]
     };
 
-    return [baseGroup, taskGroups, userGroups, analyticsGroup, personalGroup].filter(Boolean);
+    return [baseGroup, taskGroups, userGroups, personalGroup].filter(Boolean);
   };
 
   const navGroups = getNavGroups();
@@ -146,7 +126,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/50 bg-background/50 backdrop-blur-xl">
+    <Sidebar collapsible="icon" className="border-r border-border bg-background/50 backdrop-blur-xl">
       <SidebarHeader className="border-b border-border/10 p-4">
         <div className="flex items-center gap-3 px-2">
           <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-gradient-primary shadow-elegant">
@@ -154,8 +134,8 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
           </div>
           {!isCollapsed && (
             <div className="grid flex-1 text-left leading-tight">
-              <span className="truncate text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">TaskFlow</span>
-              <span className="truncate text-[10px] uppercase tracking-widest font-bold text-primary/60">Intelligence Hub</span>
+              <span className="truncate text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">PulseTrack</span>
+              <span className="truncate text-[10px] uppercase tracking-widest font-bold text-primary/60">Risk Intelligence</span>
             </div>
           )}
         </div>
@@ -221,6 +201,7 @@ export function AppSidebar({ userRole, userName, onLogout }: AppSidebarProps) {
               !isCollapsed && "bg-white/50 dark:bg-black/50 backdrop-blur-sm border border-white/20 dark:border-white/5 shadow-premium"
             )}>
               <Avatar className="h-9 w-9 rounded-xl shadow-elegant ring-2 ring-background">
+                <AvatarImage src={userAvatar} alt={userName} />
                 <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary to-primary-glow text-white font-bold text-xs">
                   {userName.charAt(0).toUpperCase()}
                 </AvatarFallback>

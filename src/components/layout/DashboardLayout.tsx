@@ -9,15 +9,16 @@ interface DashboardLayoutProps {
   children: ReactNode;
   userRole: UserRole;
   userName: string;
+  userAvatar?: string;
   onLogout: () => void;
 }
 
-const DashboardLayout = ({ children, userRole, userName, onLogout }: DashboardLayoutProps) => {
+const DashboardLayout = ({ children, userRole, userName, userAvatar, onLogout }: DashboardLayoutProps) => {
   return (
     <SidebarProvider>
-      <AppSidebar userRole={userRole} userName={userName} onLogout={onLogout} />
+      <AppSidebar userRole={userRole} userName={userName} userAvatar={userAvatar} onLogout={onLogout} />
       <SidebarInset className="bg-background/50 backdrop-blur-sm">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b px-6 glass-morphism">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b px-6 glass-morphism shadow-sm">
           <BreadcrumbNavigation userRole={userRole} />
           <div className="flex items-center gap-4">
             <QuickActions userRole={userRole} />

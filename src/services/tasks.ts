@@ -9,25 +9,65 @@ import { TASK_SELECT_QUERY } from './constants';
  */
 export const tasksService = {
   /**
+   * Helper to fetch assignees for a list of tasks
+   */
+  async fetchTaskAssignees(taskIds: string[]) {
+    if (taskIds.length === 0) return [];
+
+    const { data, error } = await (supabase as any)
+      .from('task_assignees')
+      .select('task_id, user_id, profiles(name, avatar)')
+      .in('task_id', taskIds);
+
+    if (error) {
+      console.error('Error fetching task assignees:', error);
+      return [];
+    }
+
+    return data || [];
+  },
+
+  /**
    * Fetch all tasks with related data (admin/manager view)
    * @returns Array of all tasks
    */
   async getAllTasks(): Promise<Task[]> {
+    // Temporarily omit to handle manual join
     const { data: tasks, error } = await supabase
       .from('tasks')
       .select(TASK_SELECT_QUERY)
-      .returns<DbTaskWithRelations[]>()
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .returns<Omit<DbTaskWithRelations, 'task_assignees'>[]>();
 
     if (error) {
       handleSupabaseError(error, { operation: 'getAllTasks' });
     }
 
-    if (!tasks) {
+    if (!tasks || tasks.length === 0) {
       return [];
     }
 
-    return tasks.map(task => this.mapTaskFromDb(task));
+    // Manually fetch assignees
+    const taskIds = tasks.map(t => t.id);
+    const assignees = await this.fetchTaskAssignees(taskIds);
+
+    // Join manually
+    const tasksWithAssignees = tasks.map(task => {
+      const taskAssignees = assignees.filter((a: any) => a.task_id === task.id);
+
+      // Fallback to legacy assignee if no junction table entries found
+      // This ensures data is visible even if migration didn't run
+      const finalAssignees = taskAssignees.length > 0
+        ? taskAssignees
+        : (task.assignee ? [{ user_id: task.assignee_id, profiles: task.assignee }] : []);
+
+      return {
+        ...task,
+        task_assignees: finalAssignees
+      } as DbTaskWithRelations;
+    });
+
+    return tasksWithAssignees.map(task => this.mapTaskFromDb(task));
   },
 
   /**
@@ -36,12 +76,54 @@ export const tasksService = {
    * @returns Array of tasks assigned to the user
    */
   async getTasksByAssignee(userId: string): Promise<Task[]> {
+    // First try to find task IDs using the new junction table
+    const { data: assignments, error: assignmentError } = await (supabase as any)
+      .from('task_assignees')
+      .select('task_id')
+      .eq('user_id', userId);
+
+    // If table doesn't exist or error, fall back to legacy assignee_id
+    if (assignmentError) {
+      console.warn('Error fetching task_assignees (possibly missing migration), falling back to legacy assignee_id:', assignmentError);
+
+      const { data: legacyTasks, error: legacyError } = await supabase
+        .from('tasks')
+        .select(TASK_SELECT_QUERY)
+        .eq('assignee_id', userId)
+        .order('created_at', { ascending: false })
+        .returns<Omit<DbTaskWithRelations, 'task_assignees'>[]>();
+
+      if (legacyError) {
+        handleSupabaseError(legacyError, { operation: 'getTasksByAssignee_Legacy', userId });
+      }
+
+      if (!legacyTasks) return [];
+
+      // Manually augment with task_assignees based on the legacy assignee field
+      // This is imperfect (doesn't support multiple) but keeps the app working
+      const tasksWithLegacyAssignee = legacyTasks.map(task => ({
+        ...task,
+        task_assignees: task.assignee ? [{
+          user_id: userId,
+          profiles: task.assignee
+        }] : []
+      }));
+
+      return tasksWithLegacyAssignee.map(task => this.mapTaskFromDb(task as any));
+    }
+
+    const taskIds = (assignments || []).map(a => a.task_id);
+
+    if (taskIds.length === 0) {
+      return [];
+    }
+
     const { data: tasks, error } = await supabase
       .from('tasks')
       .select(TASK_SELECT_QUERY)
-      .returns<DbTaskWithRelations[]>()
-      .eq('assignee_id', userId)
-      .order('created_at', { ascending: false });
+      .in('id', taskIds)
+      .order('created_at', { ascending: false })
+      .returns<Omit<DbTaskWithRelations, 'task_assignees'>[]>();
 
     if (error) {
       handleSupabaseError(error, { operation: 'getTasksByAssignee', userId });
@@ -51,7 +133,18 @@ export const tasksService = {
       return [];
     }
 
-    return tasks.map(task => this.mapTaskFromDb(task));
+    // Manually fetch all assignees for these tasks (to show co-assignees)
+    const allAssignees = await this.fetchTaskAssignees(taskIds);
+
+    const tasksWithAssignees = tasks.map(task => {
+      const taskAssignees = allAssignees.filter((a: any) => a.task_id === task.id);
+      return {
+        ...task,
+        task_assignees: taskAssignees
+      } as DbTaskWithRelations;
+    });
+
+    return tasksWithAssignees.map(task => this.mapTaskFromDb(task));
   },
 
   /**
@@ -63,9 +156,9 @@ export const tasksService = {
     const { data: task, error } = await supabase
       .from('tasks')
       .select(TASK_SELECT_QUERY)
-      .returns<DbTaskWithRelations[]>()
       .eq('id', taskId)
-      .single();
+      .single()
+      .returns<Omit<DbTaskWithRelations, 'task_assignees'>>();
 
     if (error) {
       // Return null for not found, throw for other errors
@@ -79,7 +172,15 @@ export const tasksService = {
       return null;
     }
 
-    return this.mapTaskFromDb(task);
+    // Manually fetch assignees
+    const assignees = await this.fetchTaskAssignees([taskId]);
+
+    const taskWithAssignees = {
+      ...task,
+      task_assignees: assignees
+    } as DbTaskWithRelations;
+
+    return this.mapTaskFromDb(taskWithAssignees);
   },
 
   /**
@@ -92,7 +193,7 @@ export const tasksService = {
     description: string;
     status: TaskStatus;
     priority: TaskPriority;
-    assignee_id: string;
+    assigneeIds: string[];
     deadline: Date;
     estimated_hours?: number;
     tags?: string[];
@@ -108,15 +209,14 @@ export const tasksService = {
         title: taskData.title,
         description: taskData.description,
         status: taskData.status,
-        priority: taskData.priority,
-        assignee_id: taskData.assignee_id,
+        priority: taskData.priority as any,
+        assignee_id: (taskData.assigneeIds && taskData.assigneeIds.length > 0) ? taskData.assigneeIds[0] : session.session.user.id,
         deadline: taskData.deadline.toISOString(),
         estimated_hours: taskData.estimated_hours,
         tags: taskData.tags,
         created_by: session.session.user.id,
       })
-      .select(TASK_SELECT_QUERY)
-      .returns<DbTaskWithRelations[]>()
+      .select('id')
       .single();
 
     if (error) {
@@ -124,10 +224,48 @@ export const tasksService = {
     }
 
     if (!task) {
-      throw new DatabaseError('Failed to create task - no data returned');
+      throw new DatabaseError('Failed to create task - no ID returned');
     }
 
-    return this.mapTaskFromDb(task);
+    // Insert assignees
+    if (taskData.assigneeIds && taskData.assigneeIds.length > 0) {
+      const assigneeRows = taskData.assigneeIds.map(userId => ({
+        task_id: task.id,
+        user_id: userId
+      }));
+
+      const { error: assigneeError } = await (supabase as any)
+        .from('task_assignees')
+        .insert(assigneeRows);
+
+      if (assigneeError) {
+        console.error('Error adding assignees:', assigneeError);
+        // We don't throw here to avoid failing the whole task creation, 
+        // but robust apps might want to handle this better (transaction)
+      }
+    }
+
+    // Fetch the complete task with relations
+    const { data: completeTask, error: fetchError } = await supabase
+      .from('tasks')
+      .select(TASK_SELECT_QUERY)
+      .eq('id', task.id)
+      .single()
+      .returns<Omit<DbTaskWithRelations, 'task_assignees'>>();
+
+    if (fetchError || !completeTask) {
+      throw new DatabaseError('Failed to fetch created task');
+    }
+
+    // Manually fetch assignees
+    const assignees = await this.fetchTaskAssignees([task.id]);
+
+    const taskWithAssignees = {
+      ...completeTask,
+      task_assignees: assignees
+    } as DbTaskWithRelations;
+
+    return this.mapTaskFromDb(taskWithAssignees);
   },
 
   /**
@@ -141,7 +279,7 @@ export const tasksService = {
     description?: string;
     status?: TaskStatus;
     priority?: TaskPriority;
-    assignee_id?: string;
+    assigneeIds?: string[];
     deadline?: Date;
     completion_percentage?: number;
     estimated_hours?: number;
@@ -153,14 +291,30 @@ export const tasksService = {
     if (updates.deadline) {
       dbUpdates.deadline = updates.deadline.toISOString();
     }
+    // Remove assigneeIds from direct update to tasks table
+    delete dbUpdates.assigneeIds;
+
+    if (updates.assigneeIds) {
+      // Delete existing
+      await (supabase as any).from('task_assignees').delete().eq('task_id', taskId);
+
+      // Insert new
+      if (updates.assigneeIds.length > 0) {
+        const assigneeRows = updates.assigneeIds.map(userId => ({
+          task_id: taskId,
+          user_id: userId
+        }));
+        await (supabase as any).from('task_assignees').insert(assigneeRows);
+      }
+    }
 
     const { data: task, error } = await supabase
       .from('tasks')
       .update(dbUpdates)
       .eq('id', taskId)
       .select(TASK_SELECT_QUERY)
-      .returns<DbTaskWithRelations[]>()
-      .single();
+      .single()
+      .returns<Omit<DbTaskWithRelations, 'task_assignees'>>();
 
     if (error) {
       handleSupabaseError(error, { operation: 'updateTask', taskId, updates });
@@ -170,7 +324,15 @@ export const tasksService = {
       throw new NotFoundError('Task', { taskId });
     }
 
-    return this.mapTaskFromDb(task);
+    // Manually fetch assignees
+    const assignees = await this.fetchTaskAssignees([taskId]);
+
+    const taskWithAssignees = {
+      ...task,
+      task_assignees: assignees
+    } as DbTaskWithRelations;
+
+    return this.mapTaskFromDb(taskWithAssignees);
   },
 
   /**
@@ -307,8 +469,11 @@ export const tasksService = {
       description: dbTask.description || '',
       status: dbTask.status,
       priority: dbTask.priority,
-      assigneeId: dbTask.assignee_id,
-      assigneeName: dbTask.assignee?.name || 'Unknown',
+      assignees: (dbTask.task_assignees || []).map((ta: any) => ({
+        id: ta.user_id,
+        name: ta.profiles?.name || 'Unknown',
+        avatar: ta.profiles?.avatar || undefined
+      })),
       createdBy: dbTask.creator?.name || 'Unknown',
       deadline: new Date(dbTask.deadline),
       createdAt: new Date(dbTask.created_at),
@@ -319,10 +484,10 @@ export const tasksService = {
         title: st.title,
         completed: st.completed,
       })),
-      comments: (dbTask.task_comments || []).map((c: DbTaskComment) => ({
+      comments: (dbTask.task_comments || []).map((c: any) => ({
         id: c.id,
         content: c.content,
-        author: 'User', // Will be populated by separate query if needed
+        author: c.profiles?.name || 'Unknown',
         createdAt: new Date(c.created_at),
       })),
       attachments: (dbTask.task_attachments || []).map((a: DbTaskAttachment) => ({
@@ -337,6 +502,8 @@ export const tasksService = {
       tags: dbTask.tags || [],
       estimatedHours: dbTask.estimated_hours || undefined,
       actualHours: dbTask.actual_hours || undefined,
+      riskScore: dbTask.risk_score || 0,
+      skillTag: dbTask.skill_tag || undefined,
     };
   },
 };

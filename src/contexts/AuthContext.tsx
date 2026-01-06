@@ -5,7 +5,9 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<{ error: any }>;
+  signInWithGoogle: () => Promise<{ error: any }>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
   session: Session | null;
   isLoading: boolean;
 }
@@ -117,6 +119,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return { error: null };
   };
 
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/dashboard`,
+      },
+    });
+
+    if (error) {
+      return { error };
+    }
+
+    return { error: null };
+  };
+
   const logout = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -124,8 +141,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setIsAuthenticated(false);
   };
 
+  const refreshUser = async () => {
+    if (session?.user) {
+      await fetchUserProfile(session.user.id);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, session, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, session, login, signInWithGoogle, logout, refreshUser, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

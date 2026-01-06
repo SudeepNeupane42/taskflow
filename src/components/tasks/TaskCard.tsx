@@ -93,12 +93,31 @@ const TaskCard = ({ task, showAssignee = true, onUpdateStatus, onViewDetails }: 
 
           {showAssignee && (
             <div className="flex items-center space-x-2">
-              <Avatar className="w-6 h-6">
-                <AvatarFallback className="text-xs bg-primary text-primary-foreground">
-                  {task.assigneeName.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="text-xs text-muted-foreground">{task.assigneeName}</span>
+              <div className="flex -space-x-2">
+                {task.assignees && task.assignees.length > 0 ? (
+                  <>
+                    <Avatar className="w-6 h-6 border-2 border-background">
+                      <AvatarFallback className="text-xs bg-primary text-primary-foreground">
+                        {task.assignees[0].name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    {task.assignees.length > 1 && (
+                      <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] border-2 border-background">
+                        +{task.assignees.length - 1}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <Avatar className="w-6 h-6">
+                    <AvatarFallback className="text-xs bg-muted text-muted-foreground">
+                      ?
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+              </div>
+              <span className="text-xs text-muted-foreground">
+                {task.assignees && task.assignees.length > 0 ? task.assignees[0].name : 'Unassigned'}
+              </span>
             </div>
           )}
         </div>

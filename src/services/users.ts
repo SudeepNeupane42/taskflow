@@ -25,7 +25,7 @@ export const usersService = {
       return [];
     }
 
-    return data.map(profile => ({
+    return data.map((profile: any) => ({
       id: profile.id,
       name: profile.name,
       email: profile.email,
@@ -58,12 +58,14 @@ export const usersService = {
       return null;
     }
 
+    const profile = data as any;
+
     return {
-      id: data.id,
-      name: data.name,
-      email: data.email,
-      role: (data.user_roles?.[0]?.role || 'employee') as UserRole,
-      avatar: data.avatar || undefined,
+      id: profile.id,
+      name: profile.name,
+      email: profile.email,
+      role: (profile.user_roles?.[0]?.role || 'employee') as UserRole,
+      avatar: profile.avatar || undefined,
     };
   },
 
@@ -143,7 +145,8 @@ export const usersService = {
       });
 
     if (uploadError) {
-      handleSupabaseError(uploadError, { operation: 'uploadAvatar', userId, fileName });
+      console.error('Upload error details:', uploadError);
+      throw uploadError;
     }
 
     const { data } = supabase.storage
@@ -152,4 +155,46 @@ export const usersService = {
 
     return data.publicUrl;
   },
+
+  /**
+   * Delete a user completely (including from auth.users)
+   * Uses a database RPC function with elevated permissions
+   */
+  async deleteUser(userId: string): Promise<void> {
+    // Call the RPC function that handles all deletions including auth.users
+    const { error } = await (supabase as any).rpc('delete_user_completely', {
+      target_user_id: userId
+    });
+
+    if (error) {
+      handleSupabaseError(error, { operation: 'deleteUser', userId });
+    }
+  },
+
+  /**
+   * Update a user's role
+   */
+  async updateUserRole(userId: string, role: UserRole): Promise<void> {
+    // Check if role exists
+    const { data: existingRole } = await supabase
+      .from('user_roles')
+      .select('*')
+      .eq('user_id', userId)
+      .single();
+
+    if (existingRole) {
+      const { error } = await supabase
+        .from('user_roles')
+        .update({ role })
+        .eq('user_id', userId);
+
+      if (error) handleSupabaseError(error, { operation: 'updateUserRole', userId });
+    } else {
+      const { error } = await supabase
+        .from('user_roles')
+        .insert({ user_id: userId, role });
+
+      if (error) handleSupabaseError(error, { operation: 'insertUserRole', userId });
+    }
+  }
 };

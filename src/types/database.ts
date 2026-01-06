@@ -26,7 +26,9 @@ export interface DbTask {
     title: string;
     description: string | null;
     status: 'todo' | 'in_progress' | 'completed';
-    priority: 'low' | 'medium' | 'high';
+    priority: 'low' | 'medium' | 'high' | 'critical';
+    risk_score: number | null;
+    skill_tag: string | null;
     assignee_id: string;
     created_by: string;
     deadline: string;
@@ -42,6 +44,13 @@ export interface DbTask {
     subtasks?: DbSubtask[];
     task_comments?: DbTaskComment[];
     task_attachments?: DbTaskAttachment[];
+    task_assignees?: {
+        user_id: string;
+        profiles: {
+            name: string;
+            avatar: string | null;
+        };
+    }[];
 }
 
 // Subtask types

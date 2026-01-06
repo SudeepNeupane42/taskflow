@@ -1,5 +1,5 @@
 export type TaskStatus = 'todo' | 'in_progress' | 'completed';
-export type TaskPriority = 'low' | 'medium' | 'high';
+export type TaskPriority = 'low' | 'medium' | 'high' | 'critical';
 
 export interface Subtask {
   id: string;
@@ -20,8 +20,7 @@ export interface Task {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
-  assigneeId: string;
-  assigneeName: string;
+  assignees: { id: string; name: string; avatar?: string }[];
   createdBy: string;
   deadline: Date;
   createdAt: Date;
@@ -33,6 +32,10 @@ export interface Task {
   tags?: string[];
   estimatedHours?: number;
   actualHours?: number;
+
+  // PulseTrack New Fields
+  riskScore?: number; // 0-100
+  skillTag?: string;
 }
 
 export interface Attachment {
@@ -43,4 +46,5 @@ export interface Attachment {
   type: string;
   uploadedBy: string;
   uploadedAt: Date;
+  updatedAt?: Date;
 }

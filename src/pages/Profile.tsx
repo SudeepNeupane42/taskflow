@@ -15,9 +15,11 @@ import { tasksService } from '@/services/tasks';
 import { usersService } from '@/services/users';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { useToast } from '@/hooks/use-toast';
+import ImageCropper from '@/components/common/ImageCropper';
+import getCroppedImg from '@/lib/cropImage';
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -25,6 +27,8 @@ const Profile = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [userTasks, setUserTasks] = useState<any[]>([]);
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(user?.avatar);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isCropperOpen, setIsCropperOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -75,6 +79,9 @@ const Profile = () => {
         avatar: avatarUrl,
       });
 
+      // Refresh user context to update UI everywhere
+      await refreshUser();
+
       toast({
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
@@ -121,19 +128,48 @@ const Profile = () => {
       return;
     }
 
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      setSelectedImage(reader.result?.toString() || null);
+      setIsCropperOpen(true);
+      // Reset input value so same file can be selected again
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    });
+    reader.readAsDataURL(file);
+  };
+
+  const handleCropComplete = async (croppedAreaPixels: any) => {
+    if (!selectedImage || !user) return;
+
     try {
       setIsSaving(true);
+      const croppedBlob = await getCroppedImg(selectedImage, croppedAreaPixels);
+
+      if (!croppedBlob) {
+        throw new Error('Could not crop image');
+      }
+
+      const file = new File([croppedBlob], `avatar-${Date.now()}.jpg`, { type: "image/jpeg" });
+
       const publicUrl = await usersService.uploadAvatar(user.id, file);
       setAvatarUrl(publicUrl);
+
+      // Refresh user context to update UI everywhere
+      await refreshUser();
 
       toast({
         title: "Avatar uploaded",
         description: "Your profile picture has been updated.",
       });
-    } catch (error) {
+
+      setIsCropperOpen(false);
+      setSelectedImage(null);
+    } catch (error: any) {
       toast({
         title: "Upload failed",
-        description: "Failed to upload avatar. Please try again.",
+        description: error.message || "Failed to upload avatar. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -447,6 +483,16 @@ const Profile = () => {
           </Card>
         </div>
       </div>
+
+      {selectedImage && (
+        <ImageCropper
+          image={selectedImage}
+          isOpen={isCropperOpen}
+          onClose={() => setIsCropperOpen(false)}
+          onCropComplete={handleCropComplete}
+          isLoading={isSaving}
+        />
+      )}
     </div>
   );
 };

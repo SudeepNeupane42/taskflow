@@ -18,13 +18,11 @@ import EditTask from "./pages/EditTask";
 import MyTasks from "./pages/MyTasks";
 import Users from "./pages/Users";
 import CreateUser from "./pages/CreateUser";
+import EditUser from "./pages/EditUser";
 import Team from "./pages/Team";
 import Profile from "./pages/Profile";
-import Reports from "./pages/Reports";
-import ActivityLogs from "./pages/ActivityLogs";
-import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
-import Performance from "./pages/Performance";
+import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -77,6 +75,11 @@ const App = () => (
                     <Users />
                   </ProtectedRoute>
                 } />
+                <Route path="/users/edit/:id" element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <EditUser />
+                  </ProtectedRoute>
+                } />
                 <Route path="/users/new" element={
                   <ProtectedRoute allowedRoles={['admin']}>
                     <CreateUser />
@@ -92,29 +95,14 @@ const App = () => (
                     <Profile />
                   </ProtectedRoute>
                 } />
-                <Route path="/reports" element={
-                  <ProtectedRoute allowedRoles={['admin', 'manager']}>
-                    <Reports />
-                  </ProtectedRoute>
-                } />
-                <Route path="/notifications" element={
-                  <ProtectedRoute>
-                    <Notifications />
-                  </ProtectedRoute>
-                } />
-                <Route path="/activity" element={
-                  <ProtectedRoute allowedRoles={['admin', 'manager']}>
-                    <ActivityLogs />
-                  </ProtectedRoute>
-                } />
                 <Route path="/settings" element={
                   <ProtectedRoute>
                     <Settings />
                   </ProtectedRoute>
                 } />
-                <Route path="/performance" element={
+                <Route path="/notifications" element={
                   <ProtectedRoute>
-                    <Performance />
+                    <Notifications />
                   </ProtectedRoute>
                 } />
                 <Route path="/login" element={<Navigate to="/" replace />} />

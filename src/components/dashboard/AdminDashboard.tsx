@@ -9,14 +9,12 @@ import { TaskStatusChart } from '../charts/TaskChart';
 import { ArrowRight, CheckSquare, Users, Activity, Shield } from 'lucide-react';
 import { usersService } from '@/services/users';
 import { tasksService } from '@/services/tasks';
-import { activityLogsService } from '@/services/activityLogs';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 
 const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
-  const [activities, setActivities] = useState<any[]>([]);
   const [stats, setStats] = useState({
     total: 0,
     completed: 0,
@@ -30,15 +28,13 @@ const AdminDashboard = () => {
 
   const loadData = async () => {
     try {
-      const [usersData, tasksData, activitiesData] = await Promise.all([
+      const [usersData, tasksData] = await Promise.all([
         usersService.getAllUsers(),
         tasksService.getAllTasks(),
-        activityLogsService.getAllActivityLogs(),
       ]);
 
       setUsers(usersData);
       setTasks(tasksData);
-      setActivities(activitiesData.slice(0, 5));
 
       const completed = tasksData.filter(t => t.status === 'completed').length;
       const inProgress = tasksData.filter(t => t.status === 'in_progress').length;
@@ -243,35 +239,6 @@ const AdminDashboard = () => {
           </Card>
         </div>
 
-        {/* Activity Stream Section */}
-        <div className="lg:col-span-6">
-          <Card className="glass-card h-full">
-            <CardHeader>
-              <CardTitle className="text-xl font-bold">Live System Stream</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {activities.length > 0 ? (
-                activities.map((activity) => (
-                  <div key={activity.id} className="flex items-center gap-4 p-3 rounded-2xl bg-secondary/20 border border-border/50">
-                    <div className={`w-3 h-3 rounded-full shadow-[0_0_10px_rgba(0,0,0,0.1)] ${activity.entity_type === 'user' ? 'bg-primary animate-pulse' :
-                      activity.entity_type === 'task' ? 'bg-success' :
-                        'bg-muted'
-                      }`} />
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold">{activity.action}</p>
-                      <p className="text-xs text-muted-foreground">{activity.userName}</p>
-                    </div>
-                    <div className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tighter">
-                      {activity.entity_type}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="text-center text-muted-foreground py-10 italic">Quiet at the moment...</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

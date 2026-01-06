@@ -14,6 +14,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { tasksService } from '@/services/tasks';
 import { toast } from '@/hooks/use-toast';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import RiskBadge from '@/components/tasks/RiskBadge';
 
 const MyTasks = () => {
   const { user } = useAuth();
@@ -186,94 +187,92 @@ const MyTasks = () => {
         </CardContent>
       </Card>
 
-      {/* Tasks List */}
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-6">
         {filteredTasks.map((task) => {
           const isOverdue = new Date(task.deadline) < new Date() && task.status !== 'completed';
-          const daysUntilDeadline = Math.ceil(
-            (new Date(task.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-          );
+          const riskScore = task.riskScore || 0;
+          const riskColor = riskScore >= 70 ? 'text-destructive' : riskScore >= 40 ? 'text-warning' : 'text-success';
 
           return (
-            <Card key={task.id} className={`bg-gradient-card shadow-card border-0 ${isOverdue ? 'border-l-4 border-l-destructive' : ''}`}>
-              <CardContent className="p-6">
-                <div className="flex flex-col lg:flex-row gap-4">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground">{task.title}</h3>
-                        <p className="text-muted-foreground line-clamp-2">{task.description}</p>
+            <div key={task.id} className="group relative">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-transparent rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm" />
+              <Card className={`relative glass-card border-none hover:shadow-premium transition-all duration-500 rounded-[2rem] overflow-hidden`}>
+                <CardContent className="p-8">
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    <div className="flex-1 space-y-4">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">{task.title}</h3>
+                          <p className="text-muted-foreground line-clamp-2 mt-1">{task.description}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <RiskBadge task={task} />
+                          <div className="flex gap-2">
+                            <Badge className={`${getStatusColor(task.status)} rounded-full px-3 py-0.5 text-[10px] font-bold uppercase`}>
+                              {task.status.replace('_', ' ')}
+                            </Badge>
+                            <Badge variant="outline" className={`${getPriorityColor(task.priority)} rounded-xl px-3 py-0.5 text-[10px] uppercase font-bold`}>
+                              {task.priority}
+                            </Badge>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Badge className={getStatusColor(task.status)}>
-                          {task.status.replace('_', ' ')}
-                        </Badge>
-                        <Badge variant="outline" className={getPriorityColor(task.priority)}>
-                          {task.priority}
-                        </Badge>
+
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-[10px] uppercase font-bold text-muted-foreground">
+                          <span>Flow Progress</span>
+                          <span>{task.completionPercentage}%</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-secondary/50 rounded-full overflow-hidden">
+                          <div className="h-full bg-primary transition-all duration-1000" style={{ width: `${task.completionPercentage}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-6 text-sm text-foreground/80 font-medium pt-2">
+                        <div className="flex items-center gap-2">
+                          <Calendar className={`w-4 h-4 ${isOverdue ? 'text-destructive' : 'text-primary'}`} />
+                          <span className={isOverdue ? 'text-destructive' : ''}>
+                            Due {format(task.deadline, 'MMM dd')}
+                            {isOverdue && " (Overdue)"}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span className="font-medium">{task.completionPercentage}%</span>
-                      </div>
-                      <Progress value={task.completionPercentage} className="h-2" />
-                    </div>
-
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center">
-                        <Calendar className="w-4 h-4 mr-1" />
-                        Due {format(task.deadline, 'MMM dd, yyyy')}
-                        {isOverdue && (
-                          <span className="ml-2 text-destructive font-medium">Overdue</span>
-                        )}
-                        {!isOverdue && daysUntilDeadline <= 3 && daysUntilDeadline > 0 && (
-                          <span className="ml-2 text-warning font-medium">Due soon</span>
-                        )}
-                      </div>
-                      <div className="flex items-center">
-                        <TrendingUp className="w-4 h-4 mr-1" />
-                        Created by {task.createdBy}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2 lg:w-32">
-                    <Link to={`/tasks/${task.id}`}>
-                      <Button variant="outline" size="sm" className="w-full">
-                        <Eye className="w-4 h-4 mr-1" />
-                        View
+                    <div className="flex flex-col gap-3 lg:w-40 justify-center border-l border-border/10 pl-6">
+                      <Button variant="outline" size="sm" className="w-full rounded-xl" asChild>
+                        <Link to={`/tasks/${task.id}`}>
+                          <Eye className="w-4 h-4 mr-2" /> View
+                        </Link>
                       </Button>
-                    </Link>
 
-                    {task.status !== 'completed' && (
-                      <>
-                        {task.status === 'todo' && (
-                          <Button
-                            size="sm"
-                            className="w-full"
-                            onClick={() => handleStatusUpdate(task.id, 'in_progress')}
-                          >
-                            Start Task
-                          </Button>
-                        )}
-                        {task.status === 'in_progress' && (
-                          <Button
-                            size="sm"
-                            className="w-full bg-success hover:bg-success/90"
-                            onClick={() => handleStatusUpdate(task.id, 'completed')}
-                          >
-                            Complete
-                          </Button>
-                        )}
-                      </>
-                    )}
+                      {task.status !== 'completed' && (
+                        <>
+                          {task.status === 'todo' && (
+                            <Button
+                              size="sm"
+                              className="w-full rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white border-0"
+                              onClick={() => handleStatusUpdate(task.id, 'in_progress')}
+                            >
+                              Start
+                            </Button>
+                          )}
+                          {task.status === 'in_progress' && (
+                            <Button
+                              size="sm"
+                              className="w-full rounded-xl bg-success/10 text-success hover:bg-success hover:text-white border-0"
+                              onClick={() => handleStatusUpdate(task.id, 'completed')}
+                            >
+                              Complete
+                            </Button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           );
         })}
       </div>

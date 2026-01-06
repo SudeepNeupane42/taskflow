@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UserRole } from '@/types/auth';
 import { Search, UserPlus, Edit, Trash2, Mail, Shield, Users as UsersIcon } from 'lucide-react';
@@ -17,6 +18,7 @@ const Users = () => {
   const [users, setUsers] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
+  const { toast } = useToast();
   const [userStats, setUserStats] = useState<Map<string, any>>(new Map());
 
   useEffect(() => {
@@ -43,6 +45,27 @@ const Users = () => {
       console.error('Error loading users:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    if (!window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await usersService.deleteUser(userId);
+      setUsers(users.filter(u => u.id !== userId));
+      toast({
+        title: "User deleted",
+        description: "The user has been successfully removed.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error deleting user",
+        description: "Failed to delete the user. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -181,6 +204,7 @@ const Users = () => {
                 <div className="flex flex-col lg:flex-row gap-4">
                   <div className="flex items-start gap-4 flex-1">
                     <Avatar className="w-12 h-12">
+                      <AvatarImage src={user.avatar} alt={user.name} />
                       <AvatarFallback className="bg-primary text-primary-foreground text-lg">
                         {user.name.charAt(0).toUpperCase()}
                       </AvatarFallback>
@@ -230,10 +254,7 @@ const Users = () => {
                       variant="outline"
                       size="sm"
                       className="w-full text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                      onClick={() => {
-                        // TODO: Implement delete functionality
-                        console.log('Delete user:', user.id);
-                      }}
+                      onClick={() => handleDeleteUser(user.id)}
                     >
                       <Trash2 className="w-4 h-4 mr-1" />
                       Delete
