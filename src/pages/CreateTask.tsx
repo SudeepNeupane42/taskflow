@@ -55,13 +55,21 @@ const CreateTask = () => {
   const loadEmployees = async () => {
     try {
       setIsLoading(true);
+      // Fetch employees by joining profiles with user_roles
+      // The role is stored in user_roles table, not profiles
       const { data, error } = await supabase
         .from('profiles')
-        .select('id, name')
+        .select(`
+          id, 
+          name,
+          user_roles!inner(role)
+        `)
+        .eq('user_roles.role', 'employee')
         .order('name');
 
       if (error) throw error;
-      setEmployees(data || []);
+      // Map to only include id and name
+      setEmployees((data || []).map((emp: any) => ({ id: emp.id, name: emp.name })));
     } catch (error) {
       console.error('Error loading employees:', error);
       showError('Failed to load employees');

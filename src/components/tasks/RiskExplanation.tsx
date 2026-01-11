@@ -24,7 +24,7 @@ const RiskExplanation = ({ task }: RiskExplanationProps) => {
     const pressureScore = daysRemaining <= 0 ? 100 : Math.min((estimatedHours / 8 / Math.max(daysRemaining, 0.1)) * 100, 100);
 
     // 2. Priority Impact
-    const priorityScore = task.priority === 'critical' ? 100 : task.priority === 'high' ? 75 : task.priority === 'medium' ? 50 : 25;
+    const priorityScore = task.priority === 'high' ? 100 : task.priority === 'medium' ? 50 : 25;
 
     const getRiskLevel = (score: number) => {
         if (score >= 70) return { label: 'HIGH RISK', color: 'text-destructive', bg: 'bg-destructive/10' };

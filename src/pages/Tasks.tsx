@@ -60,6 +60,11 @@ const Tasks = () => {
       (riskFilter === 'low' && score < 40);
 
     return matchesSearch && matchesStatus && matchesPriority && matchesRisk;
+  }).sort((a, b) => {
+    // Sort completed tasks to the bottom
+    if (a.status === 'completed' && b.status !== 'completed') return 1;
+    if (a.status !== 'completed' && b.status === 'completed') return -1;
+    return 0;
   });
 
   const getStatusColor = (status: TaskStatus) => {
@@ -73,8 +78,7 @@ const Tasks = () => {
 
   const getPriorityColor = (priority: TaskPriority) => {
     switch (priority) {
-      case 'critical': return 'border-destructive text-destructive font-bold';
-      case 'high': return 'border-destructive text-destructive';
+      case 'high': return 'border-destructive text-destructive font-bold';
       case 'medium': return 'border-warning text-warning';
       case 'low': return 'border-success text-success';
       default: return 'border-muted text-muted-foreground';
@@ -96,14 +100,14 @@ const Tasks = () => {
       {/* Refined Header */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-border/50 pb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Initiative Registry</h1>
-          <p className="text-muted-foreground text-sm">Strategic overview and tracking of organizational tasks.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">All Tasks</h1>
+          <p className="text-muted-foreground text-sm">Overview and tracking of organizational tasks.</p>
         </div>
         {(user?.role === 'manager' || user?.role === 'admin') && (
           <Button size="sm" className="rounded-xl shadow-sm" asChild>
             <Link to="/tasks/new">
               <Plus className="w-4 h-4 mr-2" />
-              New Initiative
+              New Task
             </Link>
           </Button>
         )}
@@ -114,7 +118,7 @@ const Tasks = () => {
         <CardHeader className="pb-4">
           <CardTitle className="text-sm font-bold flex items-center gap-3 text-muted-foreground uppercase tracking-widest pl-1">
             <Filter className="w-4 h-4 text-primary" />
-            Dynamic Refinement
+            Filter
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -146,7 +150,6 @@ const Tasks = () => {
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 bg-background/95 backdrop-blur-xl">
                   <SelectItem value="all">Global Priority</SelectItem>
-                  <SelectItem value="critical">Critical</SelectItem>
                   <SelectItem value="high">High</SelectItem>
                   <SelectItem value="medium">Medium</SelectItem>
                   <SelectItem value="low">Low</SelectItem>
@@ -264,7 +267,7 @@ const Tasks = () => {
                         </Button>
                         <Button variant="ghost" size="lg" className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-destructive hover:text-white transition-all">
                           <Trash2 className="w-5 h-5 lg:mr-3" />
-                          <span className="hidden lg:inline font-bold text-red-500 group-hover:text-white">Relocate</span>
+                          <span className="hidden lg:inline font-bold">Delete</span>
                         </Button>
                       </>
                     )}
@@ -283,11 +286,11 @@ const Tasks = () => {
               <CheckSquare className="w-12 h-12 text-primary/40" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold text-foreground">Initiative Archive Empty</h3>
+              <h3 className="text-2xl font-bold text-foreground">No Tasks Found</h3>
               <p className="text-muted-foreground max-w-md mx-auto">
                 {searchTerm || statusFilter !== 'all' || priorityFilter !== 'all'
                   ? 'The current refinement criteria yielded zero results. Try resetting the filters.'
-                  : 'Start your organizational growth by cataloging your first strategic initiative.'
+                  : 'Start by creating your first task.'
                 }
               </p>
             </div>
@@ -295,7 +298,7 @@ const Tasks = () => {
               <Button size="lg" className="rounded-2xl bg-gradient-primary shadow-elegant" asChild>
                 <Link to="/tasks/new">
                   <Plus className="w-5 h-5 mr-3" />
-                  Create First Initiative
+                  Create First Task
                 </Link>
               </Button>
             )}

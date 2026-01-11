@@ -59,7 +59,6 @@ const Index = () => {
             </div>
             <div className="hidden md:flex items-center gap-8">
               <a href="#features" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Features</a>
-              <a href="#solutions" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Solutions</a>
               {isAuthenticated ? (
                 <Button size="sm" className="rounded-full px-6" onClick={() => navigate('/dashboard')}>
                   Go to App
@@ -92,36 +91,16 @@ const Index = () => {
             The all-in-one operating system for employee management and performance evaluation.
             Built for founders who value their team.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-16 duration-700 delay-300">
+          <div className="flex items-center justify-center animate-in fade-in slide-in-from-bottom-16 duration-700 delay-300">
             <Button size="lg" className="h-14 px-8 rounded-full text-lg font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-all group" onClick={() => navigate('/auth')}>
-              Start for Free
+              Sign In
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 rounded-full text-lg font-bold hover:bg-secondary/50" onClick={() => navigate('/auth')}>
-              View Demo
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Stats/Social Proof */}
-      <section className="py-12 border-y border-border/40 bg-secondary/20">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              { label: "Active Users", val: "2,500+" },
-              { label: "Tasks Optimized", val: "1.2M" },
-              { label: "Startup Teams", val: "450+" },
-              { label: "Satisfaction", val: "99.9%" }
-            ].map(stat => (
-              <div key={stat.label}>
-                <p className="text-3xl font-bold text-foreground">{stat.val}</p>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* Features Section */}
       <section id="features" className="py-24 lg:py-32">

@@ -27,7 +27,6 @@ const BreadcrumbNavigation = ({ userRole }: BreadcrumbNavigationProps) => {
       '/users/new': 'Create User',
       '/team': 'Team Members',
       '/profile': 'Profile',
-      '/reports': 'Reports',
       '/notifications': 'Notifications',
       '/activity': 'Activity Logs',
     };

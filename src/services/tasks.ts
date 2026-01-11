@@ -506,4 +506,35 @@ export const tasksService = {
       skillTag: dbTask.skill_tag || undefined,
     };
   },
+
+  /**
+   * Get task count for user (for sidebar badge)
+   * @param userId - The user's unique identifier
+   * @returns Count of incomplete tasks assigned to the user
+   */
+  async getUserTaskCount(userId: string): Promise<number> {
+    const { count, error } = await supabase
+      .from('tasks')
+      .select('*', { count: 'exact', head: true })
+      .eq('assignee_id', userId)
+      .neq('status', 'completed');
+
+    if (error) throw error;
+
+    return count || 0;
+  },
+
+  /**
+   * Get all tasks count (for admin/manager)
+   * @returns Total count of all tasks
+   */
+  async getAllTasksCount(): Promise<number> {
+    const { count, error } = await supabase
+      .from('tasks')
+      .select('*', { count: 'exact', head: true });
+
+    if (error) throw error;
+
+    return count || 0;
+  },
 };

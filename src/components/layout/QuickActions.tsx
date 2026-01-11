@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Search, Bell, BarChart3 } from 'lucide-react';
+import { Plus, Search, Bell } from 'lucide-react';
 import { UserRole } from '@/types/auth';
 
 interface QuickActionsProps {
@@ -12,7 +12,6 @@ const QuickActions = ({ userRole }: QuickActionsProps) => {
   const getQuickActions = () => {
     const baseActions = [
       { icon: Bell, label: 'Notifications', href: '/notifications', variant: 'outline' as const },
-      { icon: BarChart3, label: 'Reports', href: '/reports', variant: 'outline' as const },
     ];
 
     if (userRole === 'admin') {

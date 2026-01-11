@@ -7,15 +7,14 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { mockUsers, getTasksByAssignee, getTopPerformers } from '@/data/mockData';
 import { Search, Users, TrendingUp, Award, Mail, MessageCircle } from 'lucide-react';
-import ProtectedRoute from '@/components/auth/ProtectedRoute';
 
 const Team = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   const teamMembers = mockUsers.filter(user => user.role === 'employee');
   const topPerformers = getTopPerformers();
-  
-  const filteredMembers = teamMembers.filter(member => 
+
+  const filteredMembers = teamMembers.filter(member =>
     member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     member.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -24,10 +23,10 @@ const Team = () => {
     const tasks = getTasksByAssignee(userId);
     const completed = tasks.filter(task => task.status === 'completed').length;
     const inProgress = tasks.filter(task => task.status === 'in_progress').length;
-    const overdue = tasks.filter(task => 
+    const overdue = tasks.filter(task =>
       new Date(task.deadline) < new Date() && task.status !== 'completed'
     ).length;
-    
+
     return {
       total: tasks.length,
       completed,
@@ -44,8 +43,7 @@ const Team = () => {
   }).length;
 
   return (
-    <ProtectedRoute allowedRoles={['admin', 'manager']}>
-      <div className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Team Members</h1>
@@ -129,7 +127,7 @@ const Team = () => {
           <div className="space-y-4">
             {filteredMembers.map((member) => {
               const stats = getMemberStats(member.id);
-              
+
               return (
                 <Card key={member.id} className="bg-gradient-card shadow-card border-0">
                   <CardContent className="p-6">
@@ -140,7 +138,7 @@ const Team = () => {
                             {member.name.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        
+
                         <div className="flex-1 space-y-3">
                           <div>
                             <h3 className="text-lg font-semibold text-foreground">{member.name}</h3>
@@ -220,12 +218,11 @@ const Team = () => {
             <CardContent className="space-y-3">
               {topPerformers.slice(0, 5).map((performer, index) => (
                 <div key={performer.id} className="flex items-center gap-3 p-3 bg-background rounded-lg">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                    index === 0 ? 'bg-warning text-warning-foreground' :
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${index === 0 ? 'bg-warning text-warning-foreground' :
                     index === 1 ? 'bg-muted text-muted-foreground' :
-                    index === 2 ? 'bg-orange-500 text-orange-50' :
-                    'bg-primary text-primary-foreground'
-                  }`}>
+                      index === 2 ? 'bg-orange-500 text-orange-50' :
+                        'bg-primary text-primary-foreground'
+                    }`}>
                     {index + 1}
                   </div>
                   <div className="flex-1">
@@ -241,30 +238,9 @@ const Team = () => {
               ))}
             </CardContent>
           </Card>
-
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle>Team Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
-                <Users className="w-4 h-4 mr-2" />
-                Team Meeting
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Send Announcement
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <TrendingUp className="w-4 h-4 mr-2" />
-                Performance Report
-              </Button>
-            </CardContent>
-          </Card>
         </div>
       </div>
-      </div>
-    </ProtectedRoute>
+    </div>
   );
 };
 

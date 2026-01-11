@@ -85,9 +85,11 @@ const EditTask = () => {
 
   const loadEmployees = async () => {
     try {
-      const { data, error } = await supabase
+      // Only fetch employees (not admins or managers) for task assignment
+      const { data, error } = await (supabase as any)
         .from('profiles')
         .select('id, name')
+        .eq('role', 'employee')
         .order('name');
 
       if (error) throw error;

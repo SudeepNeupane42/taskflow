@@ -2,11 +2,9 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import StatsCard from './StatsCard';
 import { TaskStatusChart } from '../charts/TaskChart';
-import { ArrowRight, CheckSquare, Users, Activity, Shield } from 'lucide-react';
+import { CheckSquare, Users, Activity, Shield } from 'lucide-react';
 import { usersService } from '@/services/users';
 import { tasksService } from '@/services/tasks';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -55,13 +53,14 @@ const AdminDashboard = () => {
 
   const totalUsers = users.length;
   const activeUsers = users.filter(user => user.role !== 'admin').length;
-  const managers = users.filter(user => user.role === 'manager').length;
-  const employees = users.filter(user => user.role === 'employee').length;
 
   const topPerformers = users
     .filter(u => u.role === 'employee')
     .map(user => {
-      const userTasks = tasks.filter(t => t.assigneeId === user.id);
+      // Check if user is in the assignees array for each task
+      const userTasks = tasks.filter(t =>
+        t.assignees && t.assignees.some((assignee: any) => assignee.id === user.id)
+      );
       const completed = userTasks.filter(t => t.status === 'completed').length;
       return {
         id: user.id,
@@ -71,6 +70,7 @@ const AdminDashboard = () => {
         completionRate: userTasks.length ? Math.round((completed / userTasks.length) * 100) : 0,
       };
     })
+    .filter(p => p.totalTasks > 0) // Only show users who have tasks
     .sort((a, b) => b.completionRate - a.completionRate)
     .slice(0, 3);
 
@@ -86,56 +86,34 @@ const AdminDashboard = () => {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Admin Overview</h1>
           <p className="text-muted-foreground text-sm">System metrics and organizational management.</p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" size="sm" className="rounded-xl" asChild>
-            <NavLink to="/settings">
-              Settings
-            </NavLink>
-          </Button>
-          <Button size="sm" className="rounded-xl shadow-sm" asChild>
-            <NavLink to="/users/new">
-              <Users className="w-4 h-4 mr-2" />
-              Add User
-            </NavLink>
-          </Button>
-        </div>
       </div>
 
       {/* Stats Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatsCard
-          title="Global Reach"
+          title="Total Users"
           value={totalUsers}
           icon={<Users className="w-6 h-6 text-primary" />}
-          trend={{ value: 8, isPositive: true }}
           className="premium-card"
         />
         <StatsCard
-          title="Active Energy"
-          value={activeUsers}
+          title="Active Tasks"
+          value={stats.inProgress + stats.todo}
           icon={<Activity className="w-6 h-6 text-success" />}
-          trend={{ value: 12, isPositive: true }}
           className="premium-card"
         />
         <StatsCard
-          title="Total Initiatives"
+          title="Total Tasks"
           value={stats.total}
           icon={<CheckSquare className="w-6 h-6 text-warning" />}
-          className="premium-card"
-        />
-        <StatsCard
-          title="System Integrity"
-          value="99.9%"
-          icon={<Shield className="w-6 h-6 text-primary" />}
-          trend={{ value: 0.1, isPositive: true }}
           className="premium-card"
         />
       </div>
 
       {/* Bento Grid Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 auto-rows-[minmax(300px,auto)]">
-        {/* Task Analytics - Large Bento Unit */}
-        <div className="lg:col-span-8 lg:row-span-2">
+        {/* Task Analytics - Full Width */}
+        <div className="lg:col-span-12">
           <Card className="h-full glass-card overflow-hidden group">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-xl font-bold">In-depth Task Analytics</CardTitle>
@@ -154,59 +132,14 @@ const AdminDashboard = () => {
           </Card>
         </div>
 
-        {/* User Distribution - Tall Bento Unit */}
-        <div className="lg:col-span-4 lg:row-span-2">
-          <Card className="h-full glass-card flex flex-col">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-xl font-bold">User Landscape</CardTitle>
-              <Button variant="ghost" size="sm" className="rounded-full h-8 w-8 p-0" asChild>
-                <NavLink to="/users"><ArrowRight className="w-4 h-4" /></NavLink>
-              </Button>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col">
-              <div className="grid grid-cols-3 gap-2 mb-8">
-                {[
-                  { label: 'Managers', val: managers, color: 'primary' },
-                  { label: 'Employees', val: employees, color: 'success' },
-                  { label: 'Admins', val: users.filter(u => u.role === 'admin').length, color: 'warning' }
-                ].map(item => (
-                  <div key={item.label} className="text-center p-3 rounded-2xl bg-secondary/50 border border-border/50">
-                    <p className={`text-xl font-bold text-${item.color === 'primary' ? 'primary' : item.color}`}>{item.val}</p>
-                    <p className="text-[10px] uppercase font-bold text-muted-foreground/60">{item.label}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-4 flex-1">
-                <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest pl-1">Recent Onboarding</p>
-                {users.slice(0, 5).map((user) => (
-                  <div key={user.id} className="group flex items-center justify-between p-3 rounded-2xl hover:bg-secondary/50 transition-colors border border-transparent hover:border-border/50">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-10 h-10 border-2 border-background shadow-sm">
-                        <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                          {user.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="overflow-hidden">
-                        <p className="font-semibold text-sm truncate">{user.name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
         {/* Top Performers Grid Unit */}
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-12">
           <Card className="glass-card">
             <CardHeader>
-              <CardTitle className="text-xl font-bold">Top Performance units</CardTitle>
+              <CardTitle className="text-xl font-bold">Top Performance Units</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {topPerformers.length > 0 ? (
                   topPerformers.map((performer, index) => (
                     <div key={performer.id} className="relative overflow-hidden p-4 rounded-2xl bg-secondary/30 border border-border/50 group">

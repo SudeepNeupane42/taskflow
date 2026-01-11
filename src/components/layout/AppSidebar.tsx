@@ -5,7 +5,6 @@ import {
   Users,
   UserCircle,
   UserPlus,
-  Settings,
   Activity
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -28,7 +27,7 @@ import {
 import { UserRole } from '@/types/auth';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
-import { reportsService } from '@/services/reports';
+import { tasksService } from '@/services/tasks';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AppSidebarProps {
@@ -55,10 +54,10 @@ export function AppSidebar({ userRole, userName, userAvatar, onLogout }: AppSide
 
       // Load task count based on role
       if (userRole === 'admin' || userRole === 'manager') {
-        const count = await reportsService.getAllTasksCount();
+        const count = await tasksService.getAllTasksCount();
         setTaskCount(count);
       } else {
-        const count = await reportsService.getUserTaskCount(session.user.id);
+        const count = await tasksService.getUserTaskCount(session.user.id);
         setTaskCount(count);
       }
     } catch (error) {
@@ -109,7 +108,6 @@ export function AppSidebar({ userRole, userName, userAvatar, onLogout }: AppSide
       label: 'Personal',
       items: [
         { icon: UserCircle, label: 'Profile', href: '/profile' },
-        { icon: Settings, label: 'Settings', href: '/settings' },
       ]
     };
 
@@ -134,8 +132,7 @@ export function AppSidebar({ userRole, userName, userAvatar, onLogout }: AppSide
           </div>
           {!isCollapsed && (
             <div className="grid flex-1 text-left leading-tight">
-              <span className="truncate text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">PulseTrack</span>
-              <span className="truncate text-[10px] uppercase tracking-widest font-bold text-primary/60">Risk Intelligence</span>
+              <span className="truncate text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">TaskFlow</span>
             </div>
           )}
         </div>

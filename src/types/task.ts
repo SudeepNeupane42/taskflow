@@ -1,5 +1,5 @@
 export type TaskStatus = 'todo' | 'in_progress' | 'completed';
-export type TaskPriority = 'low' | 'medium' | 'high' | 'critical';
+export type TaskPriority = 'low' | 'medium' | 'high';
 
 export interface Subtask {
   id: string;

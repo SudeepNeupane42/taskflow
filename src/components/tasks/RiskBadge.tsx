@@ -41,9 +41,8 @@ const RiskBadge = ({ task, size = 'sm' }: RiskBadgeProps) => {
     const progressGap = expectedProgress - progress;
 
     // Priority weight (matches DB algorithm)
-    const priorityWeight = task.priority === 'critical' ? 100 :
-        task.priority === 'high' ? 75 :
-            task.priority === 'medium' ? 50 : 25;
+    const priorityWeight = task.priority === 'high' ? 100 :
+        task.priority === 'medium' ? 50 : 25;
 
     // Determine risk level
     const getRiskLevel = (score: number) => {
@@ -106,17 +105,11 @@ const RiskBadge = ({ task, size = 'sm' }: RiskBadgeProps) => {
             });
         }
 
-        // 3️⃣ Priority Impact Reasons (trigger for high/critical)
-        if (task.priority === 'critical') {
+        // 3️⃣ Priority Impact Reasons (trigger for high)
+        if (task.priority === 'high') {
             reasons.push({
                 icon: Target,
-                text: 'Critical task allows minimal tolerance for schedule deviation',
-                category: 'priority'
-            });
-        } else if (task.priority === 'high' && riskScore >= 50) {
-            reasons.push({
-                icon: Target,
-                text: 'High-priority task amplifies overall execution risk',
+                text: 'High priority task requires careful attention and timely completion',
                 category: 'priority'
             });
         }
@@ -139,7 +132,7 @@ const RiskBadge = ({ task, size = 'sm' }: RiskBadgeProps) => {
         // 5️⃣ Compound Risk Reasons (ONLY when multiple factors trigger)
         const hasDeadlineIssue = deadlinePressure >= 60 || daysRemaining <= 3;
         const hasProgressIssue = progressGap >= 20;
-        const hasPriorityIssue = task.priority === 'high' || task.priority === 'critical';
+        const hasPriorityIssue = task.priority === 'high';
 
         if (hasDeadlineIssue && hasProgressIssue) {
             reasons.push({

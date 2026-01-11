@@ -11,14 +11,13 @@ export const ROUTES = {
   CREATE_USER: '/users/new',
   TEAM: '/team',
   PROFILE: '/profile',
-  REPORTS: '/reports',
   NOTIFICATIONS: '/notifications',
   ACTIVITY: '/activity',
 } as const;
 
 export const USER_ROLES = {
   ADMIN: 'admin',
-  MANAGER: 'manager', 
+  MANAGER: 'manager',
   EMPLOYEE: 'employee',
 } as const;
 
@@ -36,7 +35,7 @@ export const TASK_PRIORITY = {
 
 export const NOTIFICATION_TYPES = {
   TASK_ASSIGNED: 'task_assigned',
-  TASK_COMPLETED: 'task_completed', 
+  TASK_COMPLETED: 'task_completed',
   TASK_OVERDUE: 'task_overdue',
   TASK_UPDATED: 'task_updated',
   TEAM_UPDATE: 'team_update',

@@ -26,7 +26,7 @@ export interface DbTask {
     title: string;
     description: string | null;
     status: 'todo' | 'in_progress' | 'completed';
-    priority: 'low' | 'medium' | 'high' | 'critical';
+    priority: 'low' | 'medium' | 'high';
     risk_score: number | null;
     skill_tag: string | null;
     assignee_id: string;

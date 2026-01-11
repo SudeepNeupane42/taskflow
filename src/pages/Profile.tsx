@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserRole } from '@/types/auth';
-import { User, Mail, Shield, Save, Camera, Bell, Lock, Eye } from 'lucide-react';
+import { User, Mail, Shield, Save, Camera } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { tasksService } from '@/services/tasks';
 import { usersService } from '@/services/users';
@@ -36,13 +36,6 @@ const Profile = () => {
     phone: '',
     department: '',
     location: '',
-  });
-
-  const [notifications, setNotifications] = useState({
-    taskAssignments: true,
-    deadlineReminders: true,
-    teamUpdates: false,
-    systemAlerts: true,
   });
 
   useEffect(() => {
@@ -296,7 +289,7 @@ const Profile = () => {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     disabled={!isEditing}
-                    placeholder="+1 (555) 123-4567"
+                    placeholder="Enter your phone number"
                   />
                 </div>
                 <div>
@@ -306,7 +299,7 @@ const Profile = () => {
                     value={formData.department}
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                     disabled={!isEditing}
-                    placeholder="Engineering"
+                    placeholder="Enter your department"
                   />
                 </div>
               </div>
@@ -318,7 +311,7 @@ const Profile = () => {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   disabled={!isEditing}
-                  placeholder="New York, NY"
+                  placeholder="Enter your location"
                 />
               </div>
 
@@ -333,93 +326,6 @@ const Profile = () => {
                   rows={3}
                 />
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Notification Preferences */}
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Bell className="w-5 h-5 mr-2 text-primary" />
-                Notification Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">Task Assignments</p>
-                  <p className="text-sm text-muted-foreground">Get notified when new tasks are assigned to you</p>
-                </div>
-                <Switch
-                  checked={notifications.taskAssignments}
-                  onCheckedChange={(checked) =>
-                    setNotifications({ ...notifications, taskAssignments: checked })
-                  }
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">Deadline Reminders</p>
-                  <p className="text-sm text-muted-foreground">Receive reminders before task deadlines</p>
-                </div>
-                <Switch
-                  checked={notifications.deadlineReminders}
-                  onCheckedChange={(checked) =>
-                    setNotifications({ ...notifications, deadlineReminders: checked })
-                  }
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">Team Updates</p>
-                  <p className="text-sm text-muted-foreground">Stay informed about team announcements</p>
-                </div>
-                <Switch
-                  checked={notifications.teamUpdates}
-                  onCheckedChange={(checked) =>
-                    setNotifications({ ...notifications, teamUpdates: checked })
-                  }
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-foreground">System Alerts</p>
-                  <p className="text-sm text-muted-foreground">Important system notifications and updates</p>
-                </div>
-                <Switch
-                  checked={notifications.systemAlerts}
-                  onCheckedChange={(checked) =>
-                    setNotifications({ ...notifications, systemAlerts: checked })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Security Settings */}
-          <Card className="bg-gradient-card shadow-card border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Lock className="w-5 h-5 mr-2 text-primary" />
-                Security Settings
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button variant="outline" className="w-full justify-start">
-                <Lock className="w-4 h-4 mr-2" />
-                Change Password
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Eye className="w-4 h-4 mr-2" />
-                Login History
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Shield className="w-4 h-4 mr-2" />
-                Two-Factor Authentication
-              </Button>
             </CardContent>
           </Card>
         </div>

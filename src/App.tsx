@@ -21,7 +21,6 @@ import CreateUser from "./pages/CreateUser";
 import EditUser from "./pages/EditUser";
 import Team from "./pages/Team";
 import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -93,11 +92,6 @@ const App = () => (
                 <Route path="/profile" element={
                   <ProtectedRoute>
                     <Profile />
-                  </ProtectedRoute>
-                } />
-                <Route path="/settings" element={
-                  <ProtectedRoute>
-                    <Settings />
                   </ProtectedRoute>
                 } />
                 <Route path="/notifications" element={
