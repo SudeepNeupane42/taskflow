@@ -52,9 +52,25 @@ export const FieldWrapper = ({ children, error, success }: FieldWrapperProps) =>
 };
 
 // Validation utility functions
+
+/**
+ * RFC 5322 compliant email regex with domain validation
+ * Rejects numeric-only domains (e.g., 123.com)
+ */
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
+const isNumericOnlyDomain = (email: string): boolean => {
+  const atIndex = email.lastIndexOf('@');
+  if (atIndex === -1) return false;
+  const domainName = email.substring(atIndex + 1).split('.')[0];
+  return /^\d+$/.test(domainName);
+};
+
 export const validateEmail = (email: string): string | undefined => {
-  if (!email) return 'Email is required';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Please enter a valid email';
+  const sanitized = email?.trim().toLowerCase();
+  if (!sanitized) return 'Email is required';
+  if (!EMAIL_REGEX.test(sanitized)) return 'Please enter a valid email';
+  if (isNumericOnlyDomain(sanitized)) return 'Please use a valid email provider (e.g., gmail.com, yahoo.com)';
   return undefined;
 };
 

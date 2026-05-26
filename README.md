@@ -1,65 +1,63 @@
+# TaskFlow — Performance-Driven Task Management System
 
-## Project info
+A web-based internal task and performance management system with role-based access control for administrators, managers, and employees.
 
+Built as a final-year BIM project at Tribhuvan University, KIST College.
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **Role-Based Access Control** — Separate dashboards for Admin, Manager, and Employee roles
+- **Task Management** — Create, assign, update, and track tasks with priority and deadline control
+- **Progress Tracking** — Employees update subtask progress; managers monitor team workload in real time
+- **Risk Assessment** — Automated rule-based risk scoring based on deadline pressure, priority, and progress gap
+- **Performance Dashboards** — Visual charts showing task distribution and team performance metrics
+- **Authentication** — Google OAuth via Supabase Auth
 
+## Tech Stack
 
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| UI | Tailwind CSS, shadcn/ui |
+| Backend | Supabase (PostgreSQL + Row Level Security) |
+| Auth | Google OAuth via Supabase |
 
+## Dashboards
 
+**Employee** — View assigned tasks, update progress, manage subtask status
 
-**Use your preferred IDE**
+**Manager** — Assign tasks to team members, monitor progress, view at-risk tasks
 
+**Admin** — Manage users and roles, view system-wide performance metrics
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Project Status
 
-Follow these steps:
+> Live demo unavailable — Supabase instance inactive. Screenshots below.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Screenshots
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+![Landing Page](screenshots/landing.png)
+![Login](screenshots/login.png)
+![Admin Dashboard](screenshots/admin-dashboard.png)
+![Manager Dashboard](screenshots/manager-dashboard.png)
+![Task Creation and Assignment](screenshots/task-creation-and-assignment.png)
+![Risk Detection](screenshots/risk-detection.png)
 
-# Step 3: Install the necessary dependencies.
-npm i
+## Setup
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+git clone https://github.com/SudeepNeupane42/taskflow-final
+cd taskflow-final
+npm install
+# Add your Supabase credentials to .env
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Environment Variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Create a `.env` file in the root directory:
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
+```
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```

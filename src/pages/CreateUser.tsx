@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { UserRole } from '@/types/auth';
 import { ArrowLeft, Save, User, Mail, Shield, Users as UsersIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { validateEmail, sanitizeEmail } from '@/lib/validation';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,10 +36,10 @@ const CreateUser = () => {
       newErrors.name = 'Name is required';
     }
 
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+    // Use centralized email validation (rejects numeric-only domains like 123.com)
+    const emailError = validateEmail(formData.email);
+    if (emailError) {
+      newErrors.email = emailError;
     }
 
     if (!formData.password) {

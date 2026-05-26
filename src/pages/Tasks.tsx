@@ -47,6 +47,29 @@ const Tasks = () => {
     }
   };
 
+  const handleDeleteTask = async (taskId: string, taskTitle: string) => {
+    if (!window.confirm(`Are you sure you want to delete the task "${taskTitle}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await tasksService.deleteTask(taskId);
+      toast({
+        title: 'Success',
+        description: 'Task deleted successfully',
+      });
+      // Reload tasks to reflect the deletion
+      loadTasks();
+    } catch (error: any) {
+      console.error('Error deleting task:', error);
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to delete task',
+        variant: 'destructive',
+      });
+    }
+  };
+
   const filteredTasks = tasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       task.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -265,7 +288,12 @@ const Tasks = () => {
                             <span className="hidden lg:inline font-bold">Modify</span>
                           </Link>
                         </Button>
-                        <Button variant="ghost" size="lg" className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-destructive hover:text-white transition-all">
+                        <Button
+                          variant="ghost"
+                          size="lg"
+                          className="rounded-2xl h-11 w-11 lg:w-full lg:h-auto lg:p-4 bg-background border border-border/10 shadow-premium hover:bg-destructive hover:text-white transition-all"
+                          onClick={() => handleDeleteTask(task.id, task.title)}
+                        >
                           <Trash2 className="w-5 h-5 lg:mr-3" />
                           <span className="hidden lg:inline font-bold">Delete</span>
                         </Button>
