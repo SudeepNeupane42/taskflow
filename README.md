@@ -46,7 +46,7 @@ Built as a final-year BIM project at Tribhuvan University, KIST College.
 ## Setup
 
 ```bash
-git clone https://github.com/SudeepNeupane42/taskflow-final
+git clone https://github.com/SudeepNeupane42/taskflow
 cd taskflow-final
 npm install
 # Add your Supabase credentials to .env
